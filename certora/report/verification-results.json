@@ -1744,14 +1744,14 @@
         {
           "rule": "unprivileged_call_cannot_block_deposit_processing",
           "spec": "certora/specs/deposits.spec",
-          "conf": "certora/logs/deposits-r3f1.conf",
+          "conf": "certora/confs/deposits-p2.conf",
           "result": "violated",
           "job_url": "https://prover.certora.com/output/7508195/c0e354b92ef34ef5b8b21f2e8fb8c631"
         },
         {
           "rule": "unprivileged_call_cannot_block_deposit_processing_without_d4",
           "spec": "certora/specs/deposits.spec",
-          "conf": "certora/logs/deposits-r3f1.conf",
+          "conf": "certora/confs/deposits-p2.conf",
           "result": "verified",
           "job_url": "https://prover.certora.com/output/7508195/c0e354b92ef34ef5b8b21f2e8fb8c631"
         },
