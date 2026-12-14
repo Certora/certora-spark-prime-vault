@@ -1,0 +1,22 @@
+[
+  {
+    "title": "net_backing_margin_never_decreases_within_block",
+    "sort": "safety_property",
+    "description": "Inside one block, for every vault method except `take` (and `upgradeToAndCall`), the net backing margin after the call is at least the margin before the call."
+  },
+  {
+    "title": "free_backing_reduced_only_by_take_and_redeem_fills",
+    "sort": "safety_property",
+    "description": "No vault method other than `take` and `processPendingRedeems` lowers the free backing (signed)."
+  },
+  {
+    "title": "payouts_reach_only_request_owners",
+    "sort": "safety_property",
+    "description": "In `processPendingDepositCancellations` and `processPendingRedeems`, the asset balance of an account other than the vault and the savings vault, and the claimable balance of any account, rise only if that account owns a request filled in the call."
+  },
+  {
+    "title": "blocked_receiver_cannot_block_payout_queues",
+    "sort": "attack_vector",
+    "description": "For each of `processPendingDepositCancellations` and `processPendingRedeems`: from the same state, if the call succeeds when asset transfers to account X succeed, it also succeeds when asset transfers to X revert. X is neither the vault nor the savings vault."
+  }
+]

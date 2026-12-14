@@ -1,0 +1,2421 @@
+{
+  "schema": "certora-autoprover-results/1",
+  "run": {
+    "source": {
+      "repository": "https://github.com/Certora/certora-spark-prime-vault",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483"
+    },
+    "main_contract": "src/SparkPrimeVault.sol:SparkPrimeVault",
+    "property_suite": "certora/properties/full.property-suite.json",
+    "skill_version": "0.12.0",
+    "generated_at": "2026-12-12T15:24:00+00:00",
+    "property_generator_run_id": null
+  },
+  "findings": [
+    {
+      "id": "F01",
+      "title": "A zero-amount transferFrom succeeds without any allowance",
+      "severity": "informational",
+      "trust_class": "unprivileged",
+      "description": "transferFrom (src/SparkPrimeVault.sol:631-658) moves the balance first (line 640) and then checks allowance_ >= amount_ (line 646). With amount_ = 0 the check passes for a zero allowance, so any non-FROZEN caller can call transferFrom(from, to, 0) for any from, including address(0), and it returns true.",
+      "impact": "No shares move. The call succeeds and emits a Transfer event for an account that gave no consent, which off-chain consumers of the token history can misread.",
+      "justification": {
+        "pre_state": "allowance[from][caller] = 0, caller is not from, amount = 0.",
+        "steps": [
+          "A caller that is not FROZEN calls transferFrom(from, to, 0); the call succeeds."
+        ],
+        "reachability": "A zero allowance is the default for any pair of accounts, so the state exists from deployment.",
+        "not_a_model_artefact": "The path reads only the vault's own balance and allowance storage; no external contract or summary is involved."
+      },
+      "severity_justification": {
+        "impact": "none",
+        "likelihood": "high",
+        "reasoning": "Listed known issue SPK-02 (threat_model.md:264), graded Informational there. No value moves; only the revert behaviour differs from a strict reading of ERC-20."
+      },
+      "evidence": [
+        {
+          "property": "transfer_from_requires_allowance_for_any_amount",
+          "how": "The rule asserts that transferFrom reverts when the caller has no allowance; it is violated at amount 0.",
+          "rules": [
+            {
+              "rule": "delegated_transfer_requires_positive_allowance",
+              "spec": "certora/specs/share-ledger-and-permit.spec",
+              "conf": "certora/confs/share-ledger-and-permit-p2.conf",
+              "result": "violated",
+              "job_url": "https://prover.certora.com/output/7508195/a009b58ef0fb4dbb817c79d6d36d0aac"
+            }
+          ]
+        }
+      ],
+      "merged_from": [
+        {
+          "unit": "share-ledger-and-permit",
+          "finding": "P-38"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "title": "A deposit or redeem request can be queued with zero shares",
+      "severity": "informational",
+      "trust_class": "self_harm",
+      "description": "requestDeposit (src/SparkPrimeVault.sol:495-518) queues whatever savings.deposit returns (line 508), which rounds down and can be 0 for a deposit of minDeposit. requestRedeem burns the fee rounded up (line 575) and queues shares_ - fee_, which is 0 for a one-share redeem with a nonzero fee rate. requestDepositCancellation never creates a zero-share entry (verified).",
+      "impact": "The requester pays assets or shares and receives a queue entry worth nothing. No other account loses.",
+      "justification": {
+        "pre_state": "Deposit case: minDeposit = 1, the savings vault price after its drip is RAY + 1. Redeem case: minRedeem = 1, redeemFeeRate = 19265. Both callers are REGISTERED and hold no role.",
+        "steps": [
+          "Deposit case: the caller calls requestDeposit(1); savings.deposit mints 1 * RAY / (RAY + 1) = 0 savings shares; the new deposit entry records 0.",
+          "Redeem case: the caller calls requestRedeem(1); fee = ceil(1 * 19265 / 1e18) = 1; the new redeem entry records 0 shares."
+        ],
+        "reachability": "Not established by a rule. Both counterexample start states also contain values unrelated to the violation that the code cannot reach. A separate review of the code gave reachable witnesses: a savings vault one second after initialization with vsr above RAY prices above RAY, so 1 asset mints 0 shares; any holder of 1 share with 0 < redeemFeeRate <= maxRedeemFeeRate gets a zero-share entry.",
+        "not_a_model_artefact": "The savings vault model runs a copy of SparkVault v1.0.1 deposit, which rounds down without a zero-share guard; the fee path is the vault's own code.",
+        "configuration": "Needs minDeposit or minRedeem small enough (a few base units); the setters accept any nonzero minimum."
+      },
+      "severity_justification": {
+        "impact": "low",
+        "likelihood": "low",
+        "reasoning": "Listed known issue C10 (threat_model.md:294). Only the requester loses dust-sized amounts, and only with very small minimums."
+      },
+      "evidence": [
+        {
+          "property": "new_requests_have_nonzero_shares",
+          "how": "The rule checks every entry appended by the three request functions: deposit and redeem are violated with the values above; cancellation is verified.",
+          "rules": [
+            {
+              "rule": "new_requests_have_nonzero_shares_initialized",
+              "spec": "certora/specs/deposits-requests.spec",
+              "conf": "certora/confs/deposits-p5.conf",
+              "result": "violated",
+              "job_url": "https://prover.certora.com/output/7508195/f57dd58aba884a73bc6dc9c33f05712c"
+            }
+          ]
+        }
+      ],
+      "merged_from": [
+        {
+          "unit": "deposits",
+          "finding": "P-39"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "title": "The last operator or unpauser can renounce its role and leave it empty",
+      "severity": "informational",
+      "trust_class": "trusted_party",
+      "description": "renounceRole (lib/oz-upgradeable/contracts/access/AccessControlUpgradeable.sol:175) lets any member drop its own role. The vault adds no last-member check, so OPERATOR_ROLE or UNPAUSER_ROLE can reach zero members without DEFAULT_ADMIN_ROLE acting.",
+      "impact": "Queue processing, or unpausing, stops until an admin grants the role again.",
+      "justification": {
+        "pre_state": "The role has exactly one member, and that member does not hold DEFAULT_ADMIN_ROLE.",
+        "steps": [
+          "The member calls renounceRole(role, itself); getRoleMemberCount(role) goes from 1 to 0."
+        ],
+        "reachability": "Reachable from any deployment where the role has a single non-admin member. Only renounceRole violated; the other 103 method instances verified.",
+        "not_a_model_artefact": "The vault runs the real OpenZeppelin AccessControlEnumerable code; no summary is involved."
+      },
+      "severity_justification": {
+        "impact": "low",
+        "likelihood": "low",
+        "reasoning": "Listed known issue M-02 (threat_model.md:270). A trusted role holder must act, and the admin can restore the role. Without that trust it would still be Low: the admin can re-grant the role at any time."
+      },
+      "evidence": [
+        {
+          "property": "partially_trusted_roles_never_left_empty",
+          "how": "The rule checks every method called by a non-admin; only renounceRole lowers the member count from one to zero.",
+          "rules": [
+            {
+              "rule": "critical_role_remains_staffed",
+              "spec": "certora/specs/roles-and-configuration.spec",
+              "conf": "certora/confs/role-review-p1.conf",
+              "result": "violated",
+              "job_url": "https://prover.certora.com/output/7508195/08cf5d6b94e9474e8b1fed1eee3cff8a"
+            }
+          ]
+        }
+      ],
+      "merged_from": [
+        {
+          "unit": "roles-and-configuration",
+          "finding": "P-40"
+        }
+      ],
+      "trusted_precondition": "OPERATOR_ROLE or UNPAUSER_ROLE holder: the last member of the role calls renounceRole for itself."
+    },
+    {
+      "id": "F04",
+      "title": "A deposit filled before pause and impair absorbs part of the loss",
+      "severity": "informational",
+      "trust_class": "trusted_party",
+      "description": "processPendingDeposits (src/SparkPrimeVault.sol:315) mints vault shares at the current nowChi(). If it runs before pause and impair(L) (src/SparkPrimeVault.sol:252), the new holder's shares are written down pro rata with everyone else's, although the loss predates her fill. Filled after the write-down, the same request keeps its full value.",
+      "impact": "The queued depositor bears part of a loss that happened before she became a holder; existing holders bear less.",
+      "justification": {
+        "pre_state": "Not paused. A non-cancelled deposit request of REGISTERED owner E is at the head, capacity is free, and the same impair amount L is admissible in both orders.",
+        "steps": [
+          "Order A: operator calls processPendingDeposits; pauser calls pause; loss manager calls impair(L).",
+          "Order B: pauser calls pause; loss manager calls impair(L); unpauser calls unpause; operator calls processPendingDeposits with the same arguments.",
+          "E's value at the end of A is below her value at the end of B by more than the T-2 plus T-5 tolerance: valueA = 2219703998283343396840567898704221073974777671474, valueB = valueA + 7944307855399771906868595272221874597, tolerance = 342645458881. An earlier job on a previous rule text showed the same mechanism with small numbers: valueA = 0, valueB = 6, tolerance = 4."
+        ],
+        "reachability": "Not established by the run: the counterexample starts from an arbitrary state that satisfies the proven queue and supply invariants.",
+        "not_a_model_artefact": "Every step is the vault's own code. The savings vault answers only price views, from the copy of SparkVault v1.0.1; _rpow is the shared compounding summary. The loss allocation comes from impair applying one chi to every share.",
+        "configuration": "All four roles act honestly, in their documented order; E is passive."
+      },
+      "severity_justification": {
+        "impact": "medium",
+        "likelihood": "low",
+        "reasoning": "Listed known issue L-17 (threat_model.md:289), graded Informational. It needs the operator to process deposits between an off-chain loss and the pause; without trust in the operator's timing it would be Low."
+      },
+      "evidence": [
+        {
+          "property": "deposit_filled_before_impair_bears_no_prior_loss",
+          "how": "The rule compares E's asset value after both orders; it is violated by more than the documented rounding tolerances.",
+          "rules": [
+            {
+              "rule": "deposit_filled_before_impair_bears_no_prior_loss",
+              "spec": "certora/specs/deposits.spec",
+              "conf": "certora/confs/deposits-p1.conf",
+              "result": "violated",
+              "job_url": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+            }
+          ]
+        }
+      ],
+      "merged_from": [
+        {
+          "unit": "deposits",
+          "finding": "P-37"
+        }
+      ],
+      "trusted_precondition": "OPERATOR_ROLE: processes the deposit queue after a loss has occurred off chain and before the pauser and loss manager run pause and impair."
+    }
+  ],
+  "properties": [
+    {
+      "id": "total_supply_equals_sum_of_balances",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "total_supply_equals_sum_of_balances",
+          "spec": "certora/specs/share-supply.spec",
+          "conf": "certora/confs/structural-review-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e03fa4bb24c94b57a49283c1cd0505bc"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "totalSupply equals the sum of balanceOf over every account. Preservation is checked for every vault method except upgradeToAndCall, with processor calls bounded to loop_iter 3. The checks start from symbolic storage of one implementation; deployment through the proxy is not modelled."
+    },
+    {
+      "id": "vault_balance_equals_pending_redeem_shares",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "vault_balance_equals_pending_redeem_shares",
+          "spec": "certora/specs/invariants.spec",
+          "conf": "certora/confs/structural-review-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e03fa4bb24c94b57a49283c1cd0505bc"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "Exact escrow equation. It also relies on the separately proven invariants for reserved accounts, the escrow allowance and the share supply. Preservation is checked for every vault method except upgradeToAndCall, with processor calls bounded to loop_iter 3. The checks start from symbolic storage of one implementation; deployment through the proxy is not modelled."
+    },
+    {
+      "id": "shares_leave_only_with_owner_consent",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "balance_decrease_requires_authorization",
+          "spec": "certora/specs/share-ledger-and-permit.spec",
+          "conf": "certora/confs/share-ledger-and-permit-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/3ab82f2bc8864721bd907d743433c024"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "Every vault method except upgradeToAndCall, every account except the vault. Relies on total_supply_equals_sum_of_balances. Processor calls are bounded to loop_iter 3."
+    },
+    {
+      "id": "self_transfer_changes_nothing",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "direct_self_transfer_preserves_balance_and_supply",
+          "spec": "certora/specs/share-ledger-and-permit.spec",
+          "conf": "certora/confs/share-ledger-and-permit-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/3ab82f2bc8864721bd907d743433c024"
+        },
+        {
+          "rule": "delegated_self_transfer_preserves_balance_and_supply",
+          "spec": "certora/specs/share-ledger-and-permit.spec",
+          "conf": "certora/confs/share-ledger-and-permit-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/3ab82f2bc8864721bd907d743433c024"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact"
+    },
+    {
+      "id": "ap_asset_views_consistent_and_side_effect_free",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "totalAssetsIsConvertedSupply",
+          "spec": "certora/specs/rate-accumulator/impair_math.spec",
+          "conf": "certora/confs/rate-accumulator-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf"
+        },
+        {
+          "rule": "assetsOfIsConvertedBalance",
+          "spec": "certora/specs/rate-accumulator/impair_math.spec",
+          "conf": "certora/confs/rate-accumulator-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf"
+        },
+        {
+          "rule": "twoHoldersWithinTotalAssets",
+          "spec": "certora/specs/rate-accumulator/impair_math.spec",
+          "conf": "certora/confs/rate-accumulator-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf"
+        },
+        {
+          "rule": "totalSupplyIsSumOfBalances",
+          "spec": "certora/specs/rate-accumulator/impair_math.spec",
+          "conf": "certora/confs/rate-accumulator-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf"
+        },
+        {
+          "rule": "priceViewsWriteNothing",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8"
+        },
+        {
+          "rule": "priceViewsSameAfterDrip",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Verified against its own model: ghost ERC20 balances with deterministic SafeERC20 summaries, a deterministic savings vault whose price is constant within a block, and _rpow replaced by axioms."
+    },
+    {
+      "id": "pending_deposit_total_matches_queue",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "pending_deposit_total_matches_queue",
+          "spec": "certora/specs/invariants.spec",
+          "conf": "certora/confs/structural-review-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e03fa4bb24c94b57a49283c1cd0505bc"
+        },
+        {
+          "rule": "deposit_units_only_in_pending_range",
+          "spec": "certora/specs/invariants.spec",
+          "conf": "certora/confs/structural-review-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e03fa4bb24c94b57a49283c1cd0505bc"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "The total and the range invariant together sum only live deposit entries. Preservation is checked for every vault method except upgradeToAndCall, with processor calls bounded to loop_iter 3. The checks start from symbolic storage of one implementation; deployment through the proxy is not modelled."
+    },
+    {
+      "id": "pending_cancellation_total_matches_queue",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "pending_cancellation_total_matches_queue",
+          "spec": "certora/specs/invariants.spec",
+          "conf": "certora/confs/structural-review-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e03fa4bb24c94b57a49283c1cd0505bc"
+        },
+        {
+          "rule": "cancellation_units_only_in_pending_range",
+          "spec": "certora/specs/invariants.spec",
+          "conf": "certora/confs/structural-review-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e03fa4bb24c94b57a49283c1cd0505bc"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "The total and the range invariant together sum only live cancellation entries. Preservation is checked for every vault method except upgradeToAndCall, with processor calls bounded to loop_iter 3. The checks start from symbolic storage of one implementation; deployment through the proxy is not modelled."
+    },
+    {
+      "id": "pending_redeem_total_matches_queue",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "pending_redeem_total_matches_queue",
+          "spec": "certora/specs/invariants.spec",
+          "conf": "certora/confs/structural-review-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e03fa4bb24c94b57a49283c1cd0505bc"
+        },
+        {
+          "rule": "redeem_units_only_in_pending_range",
+          "spec": "certora/specs/invariants.spec",
+          "conf": "certora/confs/structural-review-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e03fa4bb24c94b57a49283c1cd0505bc"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "The total and the range invariant together sum only live redeem entries. Preservation is checked for every vault method except upgradeToAndCall, with processor calls bounded to loop_iter 3. The checks start from symbolic storage of one implementation; deployment through the proxy is not modelled."
+    },
+    {
+      "id": "processed_entries_are_empty_and_heads_in_range",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "deposit_units_only_in_pending_range",
+          "spec": "certora/specs/invariants.spec",
+          "conf": "certora/confs/structural-review-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e03fa4bb24c94b57a49283c1cd0505bc"
+        },
+        {
+          "rule": "cancellation_units_only_in_pending_range",
+          "spec": "certora/specs/invariants.spec",
+          "conf": "certora/confs/structural-review-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e03fa4bb24c94b57a49283c1cd0505bc"
+        },
+        {
+          "rule": "redeem_units_only_in_pending_range",
+          "spec": "certora/specs/invariants.spec",
+          "conf": "certora/confs/structural-review-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e03fa4bb24c94b57a49283c1cd0505bc"
+        },
+        {
+          "rule": "heads_within_queue_lengths",
+          "spec": "certora/specs/invariants.spec",
+          "conf": "certora/confs/structural-review-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/185930c451de4995aa7a3e8b9e540d13"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "All three heads and every index below them are covered by the three range invariants and the head bound. Preservation is checked for every vault method except upgradeToAndCall, with processor calls bounded to loop_iter 3. The checks start from symbolic storage of one implementation; deployment through the proxy is not modelled."
+    },
+    {
+      "id": "request_owner_is_immutable",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "request_owner_is_immutable",
+          "spec": "certora/specs/deposits.spec",
+          "conf": "certora/confs/deposits-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "upgradeToAndCall is removed from the verification setup, so the parametric check covers every other vault method. Holds for processor calls within the optimistic loop bound (loop_iter 3: up to four loop bodies per call); longer queue scans are not covered."
+    },
+    {
+      "id": "request_shares_never_increase",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "request_shares_never_increase",
+          "spec": "certora/specs/deposits.spec",
+          "conf": "certora/confs/deposits-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "upgradeToAndCall is removed from the verification setup, so the parametric check covers every other vault method. Holds for processor calls within the optimistic loop bound (loop_iter 3: up to four loop bodies per call); longer queue scans are not covered."
+    },
+    {
+      "id": "queue_heads_and_lengths_never_decrease",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "queue_heads_and_lengths_never_decrease",
+          "spec": "certora/specs/deposits.spec",
+          "conf": "certora/confs/deposits-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "upgradeToAndCall is removed from the verification setup, so the parametric check covers every other vault method. Holds for processor calls within the optimistic loop bound (loop_iter 3: up to four loop bodies per call); longer queue scans are not covered."
+    },
+    {
+      "id": "cancellation_request_keeps_deposit_owner",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "cancellation_inherits_original_owner",
+          "spec": "certora/specs/deposit-cancellations.spec",
+          "conf": "certora/confs/deposit-cancellations-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/5f146f43a16e4dd1b63212a87e507c0f"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact"
+    },
+    {
+      "id": "total_claimable_equals_sum_of_claimable",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "total_claimable_equals_sum_of_claimable",
+          "spec": "certora/specs/invariants.spec",
+          "conf": "certora/confs/structural-review-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/185930c451de4995aa7a3e8b9e540d13"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "The sum spans every account. A processor call can add several credits; preservation covers calls within the loop bound. Preservation is checked for every vault method except upgradeToAndCall, with processor calls bounded to loop_iter 3. The checks start from symbolic storage of one implementation; deployment through the proxy is not modelled."
+    },
+    {
+      "id": "claimable_assets_are_backed",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "claimable_assets_are_backed",
+          "spec": "certora/specs/invariants.spec",
+          "conf": "certora/confs/structural-review-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/185930c451de4995aa7a3e8b9e540d13"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "Compares the USDC model's balance of the vault with totalClaimable, including a blocked receiver. Preservation is checked for every vault method except upgradeToAndCall, with processor calls bounded to loop_iter 3. The checks start from symbolic storage of one implementation; deployment through the proxy is not modelled."
+    },
+    {
+      "id": "claimable_decreases_only_by_own_claim_to_zero",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "claimable_never_decreases_outside_claim",
+          "spec": "certora/specs/payouts-and-liquidity.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/2a216a34211a4144a7197cbf50f1f161"
+        },
+        {
+          "rule": "claim_lowers_only_own_claimable_to_zero",
+          "spec": "certora/specs/payouts-and-liquidity.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/2a216a34211a4144a7197cbf50f1f161"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Holds for processor calls within the optimistic loop bound (loop_iter 3: up to four loop bodies per call); longer queue scans are not covered."
+    },
+    {
+      "id": "no_claimable_for_vault_or_zero_address",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "no_claimable_for_vault_or_zero_address",
+          "spec": "certora/specs/payouts-and-liquidity.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/b19b4b97a7244ca0b60cd0a4af01bf20"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Holds for processor calls within the optimistic loop bound (loop_iter 3: up to four loop bodies per call); longer queue scans are not covered."
+    },
+    {
+      "id": "fallback_credit_equals_vault_asset_inflow",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "fallback_credit_equals_vault_asset_inflow",
+          "spec": "certora/specs/payouts-and-liquidity.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/2a216a34211a4144a7197cbf50f1f161"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Holds for processor calls within the optimistic loop bound (loop_iter 3: up to four loop bodies per call); longer queue scans are not covered."
+    },
+    {
+      "id": "vault_asset_balance_lowered_only_by_claim",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "vault_asset_balance_lowered_only_by_claim",
+          "spec": "certora/specs/payouts-and-liquidity.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/2a216a34211a4144a7197cbf50f1f161"
+        },
+        {
+          "rule": "request_deposit_forwards_assets_and_nets_zero",
+          "spec": "certora/specs/payouts-and-liquidity.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/2a216a34211a4144a7197cbf50f1f161"
+        },
+        {
+          "rule": "fallback_credit_equals_vault_asset_inflow",
+          "spec": "certora/specs/payouts-and-liquidity.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/2a216a34211a4144a7197cbf50f1f161"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Holds for processor calls within the optimistic loop bound (loop_iter 3: up to four loop bodies per call); longer queue scans are not covered."
+    },
+    {
+      "id": "fallback_credits_accumulate_additively",
+      "status": "not_proven",
+      "rules": [
+        {
+          "rule": "fallback_credits_accumulate_additively",
+          "spec": "certora/specs/payouts-process.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p5.conf",
+          "result": "error",
+          "job_url": "https://prover.certora.com/output/7508195/bd8727c910e54656a2b01964545a4bfb"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "No verdict on the current rule text: four instances hit the job time limit, alone and in a shared job. An earlier text that tracked three fills per call instead of four verified."
+    },
+    {
+      "id": "claim_state_settled_before_asset_transfer",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "claim_state_settled_before_asset_transfer",
+          "spec": "certora/specs/payouts-claims.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+        },
+        {
+          "rule": "claim_with_nothing_recorded_reverts",
+          "spec": "certora/specs/payouts-claims.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "The re-entrancy clause is checked from the settled state: the USDC model has no callbacks."
+    },
+    {
+      "id": "failed_claim_keeps_credit",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "failed_claim_keeps_credit",
+          "spec": "certora/specs/payouts-claims.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact"
+    },
+    {
+      "id": "claims_of_different_owners_commute",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "claims_of_different_owners_commute",
+          "spec": "certora/specs/payouts-claims.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact"
+    },
+    {
+      "id": "claim_pays_exact_balance_to_owner_once",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "claim_pays_exact_balance_to_owner_once",
+          "spec": "certora/specs/payouts-claims.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact"
+    },
+    {
+      "id": "claim_liveness_independent_of_pause_and_chi",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "claim_liveness_independent_of_pause_and_chi",
+          "spec": "certora/specs/payouts-claims.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact"
+    },
+    {
+      "id": "claim_outcome_independent_of_caller",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "claim_outcome_independent_of_caller",
+          "spec": "certora/specs/payouts-claims.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact"
+    },
+    {
+      "id": "freeze_and_unfreeze_preserve_claim_and_balance",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "set_account_status_preserves_claims",
+          "spec": "certora/specs/payouts-claims.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+        },
+        {
+          "rule": "unfrozen_account_claim_pays_full",
+          "spec": "certora/specs/payouts-claims.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+        },
+        {
+          "rule": "unfrozen_account_claim_pays_full_after_credits",
+          "spec": "certora/specs/payouts-claims.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+        },
+        {
+          "rule": "unfrozen_account_transfers_full_balance",
+          "spec": "certora/specs/payouts-claims.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "The credits added between unfreeze and claim are modelled as one processor call, within the loop bound."
+    },
+    {
+      "id": "claims_unaffected_by_rate_and_impairment",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "claims_unaffected_by_rate_and_impairment",
+          "spec": "certora/specs/payouts-and-liquidity.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/2a216a34211a4144a7197cbf50f1f161"
+        },
+        {
+          "rule": "claims_unaffected_by_price_changes",
+          "spec": "certora/specs/payouts-and-liquidity.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/2a216a34211a4144a7197cbf50f1f161"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact"
+    },
+    {
+      "id": "payouts_reach_only_request_owners",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "payouts_reach_only_request_owners",
+          "spec": "certora/specs/payouts-process.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Holds for processor calls within the optimistic loop bound (loop_iter 3: up to four loop bodies per call); longer queue scans are not covered. Verified against the linked models of the savings vault (SparkVault v1.0.1 copy), USDC and the compounding summary."
+    },
+    {
+      "id": "each_fill_paid_once_and_consumes_savings_shares_once",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "cancellation_fill_paid_once_and_consumes_savings_shares_once",
+          "spec": "certora/specs/payouts-process.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b"
+        },
+        {
+          "rule": "redeem_fill_paid_once_and_consumes_savings_shares_once",
+          "spec": "certora/specs/payouts-process.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b"
+        },
+        {
+          "rule": "cancellation_call_consumes_sum_of_fill_savings_shares",
+          "spec": "certora/specs/payouts-process.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b"
+        },
+        {
+          "rule": "redeem_call_consumes_sum_of_fill_savings_shares",
+          "spec": "certora/specs/payouts-process.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "Per-fill clauses are proven on calls that visit one entry; the step to the k-th fill of a longer call is an argument from the loop body, not checked by the prover. The whole-call clause is checked directly, within the loop bound."
+    },
+    {
+      "id": "direct_route_used_when_owner_can_receive",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "direct_route_used_for_cancellation_fill",
+          "spec": "certora/specs/payouts-process.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b"
+        },
+        {
+          "rule": "direct_route_used_for_redeem_fill",
+          "spec": "certora/specs/payouts-process.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "Proven on calls that visit one entry; the step to later fills of a longer call is an argument, not checked by the prover."
+    },
+    {
+      "id": "zero_asset_fill_neither_reverts_nor_credits",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "zero_asset_cancellation_fill",
+          "spec": "certora/specs/payouts-process.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b"
+        },
+        {
+          "rule": "zero_asset_redeem_fill",
+          "spec": "certora/specs/payouts-process.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "Proven on calls that visit one entry, with an operator caller, no ether, not paused for redeems, and successful drips. The redeem rule also assumes nowChi() > 0: at chi == 0 processPendingRedeems reverts in convertToShares (documented, design.md D-8), and that state is not covered."
+    },
+    {
+      "id": "owner_status_never_blocks_or_changes_payout",
+      "status": "not_proven",
+      "rules": [
+        {
+          "rule": "owner_status_never_blocks_or_changes_payout",
+          "spec": "certora/specs/payouts-process.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p5.conf",
+          "result": "error",
+          "job_url": "https://prover.certora.com/output/7508195/044ed3e6b0fc44bba68c2e5a389c491f"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "No verdict: the two-run comparison hit the job time limit at 1800 and 3600 seconds. The rule also covers only an owner whose pending entry is in the queue the call processes."
+    },
+    {
+      "id": "blocked_receiver_cannot_block_payout_queues",
+      "status": "not_proven",
+      "rules": [
+        {
+          "rule": "blocked_receiver_cannot_block_payout_queues",
+          "spec": "certora/specs/payouts-process.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p5.conf",
+          "result": "error",
+          "job_url": "https://prover.certora.com/output/7508195/044ed3e6b0fc44bba68c2e5a389c491f"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "No verdict: the two-run comparison hit the job time limit four times (1800 and 3600 seconds). The only counterexample, before the balance bounds were added, started from an impossible ledger state."
+    },
+    {
+      "id": "net_backing_margin_never_decreases_within_block",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "net_backing_margin_never_decreases_within_block",
+          "spec": "certora/specs/payouts-and-liquidity.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/b19b4b97a7244ca0b60cd0a4af01bf20"
+        },
+        {
+          "rule": "net_backing_margin_processors",
+          "spec": "certora/specs/payouts-and-liquidity.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p5.conf",
+          "result": "timeout",
+          "job_url": "https://prover.certora.com/output/7508195/044ed3e6b0fc44bba68c2e5a389c491f"
+        },
+        {
+          "rule": "net_backing_margin_initialize",
+          "spec": "certora/specs/payouts-and-liquidity.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/b19b4b97a7244ca0b60cd0a4af01bf20"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Verified for all 100 ordinary method instances and for initialize, and for processPendingDepositCancellations within the loop bound. processPendingDeposits and processPendingRedeems timed out at 1800 and 3600 seconds."
+    },
+    {
+      "id": "free_backing_reduced_only_by_take_and_redeem_fills",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "free_backing_reduced_only_by_take_and_redeem_fills",
+          "spec": "certora/specs/payouts-and-liquidity.spec",
+          "conf": "certora/confs/payouts-and-liquidity-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/b19b4b97a7244ca0b60cd0a4af01bf20"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Holds for processor calls within the optimistic loop bound (loop_iter 3: up to four loop bodies per call); longer queue scans are not covered. Verified against the linked models of the savings vault (SparkVault v1.0.1 copy), USDC and the compounding summary."
+    },
+    {
+      "id": "rate_state_is_sane",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "rate_state_is_sane",
+          "spec": "certora/specs/invariants.spec",
+          "conf": "certora/confs/structural-review-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/185930c451de4995aa7a3e8b9e540d13"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "The documented rate and fee bounds hold for initialized storage under every setter. The rate set at proxy initialization is not established by this invariant (the constructor case starts from zero storage). ap_initialization_yields_zero_rate covers initialize in its own model."
+    },
+    {
+      "id": "ap_initialization_yields_zero_rate",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "initializeSetsZeroYieldRate",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8"
+        },
+        {
+          "rule": "vsrAndBoundsSane",
+          "spec": "certora/specs/rate-accumulator/rate_param.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        },
+        {
+          "rule": "setVSRBoundsRequirements",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8"
+        },
+        {
+          "rule": "setVSRBoundsChangesOnlyBounds",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Verified against its own model: ghost ERC20 balances with deterministic SafeERC20 summaries, a deterministic savings vault whose price is constant within a block, and _rpow replaced by axioms."
+    },
+    {
+      "id": "ap_accumulator_changes_only_by_accrual_or_impair",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "chiRhoVsrWriters",
+          "spec": "certora/specs/rate-accumulator/rate_param.spec",
+          "conf": "certora/confs/rate-accumulator-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8"
+        },
+        {
+          "rule": "chiImpairOnlyLowers",
+          "spec": "certora/specs/rate-accumulator/rate_param.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        },
+        {
+          "rule": "accrualNeverLowersChi",
+          "spec": "certora/specs/rate-accumulator/rate_param.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        },
+        {
+          "rule": "impairDripStepNeverLowersChi",
+          "spec": "certora/specs/rate-accumulator/rate_param.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        },
+        {
+          "rule": "rhoMonotoneNotInFuture",
+          "spec": "certora/specs/rate-accumulator/rate_param.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        },
+        {
+          "rule": "accrualCastIsLossless",
+          "spec": "certora/specs/rate-accumulator/rate_param.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        },
+        {
+          "rule": "sameBlockNowChiOnlyImpair",
+          "spec": "certora/specs/rate-accumulator/rate_param.spec",
+          "conf": "certora/confs/rate-accumulator-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Verified against its own model: ghost ERC20 balances with deterministic SafeERC20 summaries, a deterministic savings vault whose price is constant within a block, and _rpow replaced by axioms. Parametric rules exclude upgradeToAndCall."
+    },
+    {
+      "id": "ap_accrual_compounds_with_time_and_rate",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "accrualIsFunctionOfChiVsrElapsed",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8"
+        },
+        {
+          "rule": "rpowExponentZero",
+          "spec": "certora/specs/rate-accumulator/real_rpow.spec",
+          "conf": "certora/confs/rate-accumulator-p5.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e58eec26b45d491f9cc3640709bc46a0"
+        },
+        {
+          "rule": "oneSecondAccrual",
+          "spec": "certora/specs/rate-accumulator/real_rpow.spec",
+          "conf": "certora/confs/rate-accumulator-p5.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e58eec26b45d491f9cc3640709bc46a0"
+        },
+        {
+          "rule": "rpowExponentOne",
+          "spec": "certora/specs/rate-accumulator/real_rpow.spec",
+          "conf": "certora/confs/rate-accumulator-p5.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e58eec26b45d491f9cc3640709bc46a0"
+        },
+        {
+          "rule": "nowChiMonotoneInTime",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8"
+        },
+        {
+          "rule": "nowChiMonotoneInRate",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Verified against its own model: ghost ERC20 balances with deterministic SafeERC20 summaries, a deterministic savings vault whose price is constant within a block, and _rpow replaced by axioms. The monotonicity rules rest on _rpow axioms that are argued from the code, not checked by the prover; the exponent-0, exponent-1 and one-second checks run the real _rpow."
+    },
+    {
+      "id": "ap_drip_stores_projection_and_is_idempotent",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "dripStoresNowChi",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        },
+        {
+          "rule": "innerDripStoresNowChi",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8"
+        },
+        {
+          "rule": "dripTwiceInSameBlock",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        },
+        {
+          "rule": "dripNoopWhenRhoIsNow",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        },
+        {
+          "rule": "dripSetVSRCommute",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Verified against its own model: ghost ERC20 balances with deterministic SafeERC20 summaries, a deterministic savings vault whose price is constant within a block, and _rpow replaced by axioms."
+    },
+    {
+      "id": "ap_rate_change_gated_and_not_retroactive",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "setVSRRequiresRoleAndBounds",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        },
+        {
+          "rule": "setVSRNotRetroactive",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8"
+        },
+        {
+          "rule": "setVSRChangesOnlyRateState",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Verified against its own model: ghost ERC20 balances with deterministic SafeERC20 summaries, a deterministic savings vault whose price is constant within a block, and _rpow replaced by axioms."
+    },
+    {
+      "id": "same_block_price_moves_only_by_impair",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "initialized_same_block_price_survives_ordinary_calls",
+          "spec": "certora/specs/initialized-rate.spec",
+          "conf": "certora/confs/initialized-rate.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/d04f0800b1394bcfbb99c7a9b71f7793"
+        },
+        {
+          "rule": "same_block_price_moves_only_by_impair",
+          "spec": "certora/specs/rate-and-lifecycle.spec",
+          "conf": "certora/confs/rate-and-lifecycle-p1.conf",
+          "result": "violated",
+          "job_url": "https://prover.certora.com/output/7508195/7d6896f85fb04a73ab9b5652bc2bc15b"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "On initialized storage, nowChi() is unchanged by all 103 ordinary method instances in one block, with the documented A-16 price bound. The broader rule starts from arbitrary storage without the initialized-proxy, timestamp and A-16 bounds and fails on 11 method instances; first initialization is outside the proof. The overlapping rule sameBlockNowChiOnlyImpair of ap_accumulator_changes_only_by_accrual_or_impair verifies the same claim in a separate model."
+    },
+    {
+      "id": "ap_queue_fills_priced_at_live_accumulator",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "queuePricingUsesFreshChi",
+          "spec": "certora/specs/rate-accumulator/relational.spec",
+          "conf": "certora/confs/rate-accumulator-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e0a3bade065d4929b2bb10dee3cd38a1"
+        },
+        {
+          "rule": "earlierDripDoesNotChangeFill",
+          "spec": "certora/specs/rate-accumulator/relational.spec",
+          "conf": "certora/confs/rate-accumulator-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e0a3bade065d4929b2bb10dee3cd38a1"
+        },
+        {
+          "rule": "dripCommutesWithProcessing",
+          "spec": "certora/specs/rate-accumulator/relational.spec",
+          "conf": "certora/confs/rate-accumulator-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e0a3bade065d4929b2bb10dee3cd38a1"
+        },
+        {
+          "rule": "setVSRCommutesWithProcessing",
+          "spec": "certora/specs/rate-accumulator/relational.spec",
+          "conf": "certora/confs/rate-accumulator-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e0a3bade065d4929b2bb10dee3cd38a1"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Verified against its own model: ghost ERC20 balances with deterministic SafeERC20 summaries, a deterministic savings vault whose price is constant within a block, and _rpow replaced by axioms. Processor calls are bounded to loop_iter 3."
+    },
+    {
+      "id": "ap_impair_gated_yet_possible",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "impairAccessAndPreconditions",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        },
+        {
+          "rule": "impairRemainsPossible",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8"
+        },
+        {
+          "rule": "setVSRRemainsPossible",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Verified against its own model: ghost ERC20 balances with deterministic SafeERC20 summaries, a deterministic savings vault whose price is constant within a block, and _rpow replaced by axioms."
+    },
+    {
+      "id": "ap_impair_changes_only_chi",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "impairChangesOnlyChi",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8"
+        },
+        {
+          "rule": "impairResetsAccrualBase",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Verified against its own model: ghost ERC20 balances with deterministic SafeERC20 summaries, a deterministic savings vault whose price is constant within a block, and _rpow replaced by axioms."
+    },
+    {
+      "id": "ap_impair_write_down_bounded_and_pro_rata",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "impairNeverRaisesChi",
+          "spec": "certora/specs/rate-accumulator/impair_math.spec",
+          "conf": "certora/confs/rate-accumulator-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf"
+        },
+        {
+          "rule": "impairWriteDownAtLeastAmount",
+          "spec": "certora/specs/rate-accumulator/impair_math.spec",
+          "conf": "certora/confs/rate-accumulator-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf"
+        },
+        {
+          "rule": "impairWriteDownBoundedCeil",
+          "spec": "certora/specs/rate-accumulator/impair_math.spec",
+          "conf": "certora/confs/rate-accumulator-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf"
+        },
+        {
+          "rule": "splitImpairment",
+          "spec": "certora/specs/rate-accumulator/impair_math.spec",
+          "conf": "certora/confs/rate-accumulator-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf"
+        },
+        {
+          "rule": "splitImpairmentBoundedCeil",
+          "spec": "certora/specs/rate-accumulator/impair_math.spec",
+          "conf": "certora/confs/rate-accumulator-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf"
+        },
+        {
+          "rule": "impairProRata",
+          "spec": "certora/specs/rate-accumulator/impair_math.spec",
+          "conf": "certora/confs/rate-accumulator-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Verified against its own model: ghost ERC20 balances with deterministic SafeERC20 summaries, a deterministic savings vault whose price is constant within a block, and _rpow replaced by axioms. The bound proven is ceil(totalSupply / RAY), as the property states."
+    },
+    {
+      "id": "ap_supply_frozen_between_pause_and_impair",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "impairRevertsWhenNotPaused",
+          "spec": "certora/specs/rate-accumulator/rate_param.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        },
+        {
+          "rule": "supplyFrozenWhilePaused",
+          "spec": "certora/specs/rate-accumulator/rate_param.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Verified against its own model: ghost ERC20 balances with deterministic SafeERC20 summaries, a deterministic savings vault whose price is constant within a block, and _rpow replaced by axioms."
+    },
+    {
+      "id": "ap_holder_value_falls_only_by_impair",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "holderValueNeverFallsWithoutImpair",
+          "spec": "certora/specs/rate-accumulator/rate_param.spec",
+          "conf": "certora/confs/rate-accumulator-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8"
+        },
+        {
+          "rule": "holderValueNeverFallsOverTime",
+          "spec": "certora/specs/rate-accumulator/rate_param.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Verified against its own model: ghost ERC20 balances with deterministic SafeERC20 summaries, a deterministic savings vault whose price is constant within a block, and _rpow replaced by axioms."
+    },
+    {
+      "id": "ap_full_impairment_zeroes_value_keeps_exits_open",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "fullImpairmentZeroesChi",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        },
+        {
+          "rule": "zeroChiViews",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        },
+        {
+          "rule": "zeroChiStaysZero",
+          "spec": "certora/specs/rate-accumulator/rate_specific.spec",
+          "conf": "certora/confs/rate-accumulator-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e"
+        },
+        {
+          "rule": "exitsNeverReadChi",
+          "spec": "certora/specs/rate-accumulator/relational.spec",
+          "conf": "certora/confs/rate-accumulator-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e0a3bade065d4929b2bb10dee3cd38a1"
+        },
+        {
+          "rule": "exitsOpenAfterFullImpairment",
+          "spec": "certora/specs/rate-accumulator/relational.spec",
+          "conf": "certora/confs/rate-accumulator-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e0a3bade065d4929b2bb10dee3cd38a1"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "Verified against its own model: ghost ERC20 balances with deterministic SafeERC20 summaries, a deterministic savings vault whose price is constant within a block, and _rpow replaced by axioms. The exit comparison covers claim, transfer, transferFrom, requestDepositCancellation, processPendingDepositCancellations and requestRedeem. processPendingRedeems is left out: at chi == 0 it reverts at its first fill (convertToShares divides by nowChi()), which design.md Q-3 documents."
+    },
+    {
+      "id": "full_impairment_keeps_exits_open",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "full_impairment_keeps_exits_open",
+          "spec": "certora/specs/rate-and-lifecycle.spec",
+          "conf": "certora/confs/rate-and-lifecycle-p1.conf",
+          "result": "timeout",
+          "job_url": "https://prover.certora.com/output/7508195/7d6896f85fb04a73ab9b5652bc2bc15b"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "Four of the five exits verified with states that differ only in chi. The processPendingDepositCancellations instance timed out. The overlapping rule exitsOpenAfterFullImpairment of ap_full_impairment_zeroes_value_keeps_exits_open verifies all five exits, and requestRedeem, in a separate model."
+    },
+    {
+      "id": "ap_conversions_round_down_and_monotone",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "convertToAssetsRoundsDown",
+          "spec": "certora/specs/rate-accumulator/impair_math.spec",
+          "conf": "certora/confs/rate-accumulator-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf"
+        },
+        {
+          "rule": "convertToSharesRoundsDown",
+          "spec": "certora/specs/rate-accumulator/impair_math.spec",
+          "conf": "certora/confs/rate-accumulator-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf"
+        },
+        {
+          "rule": "convertToAssetsMonotone",
+          "spec": "certora/specs/rate-accumulator/impair_math.spec",
+          "conf": "certora/confs/rate-accumulator-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf"
+        },
+        {
+          "rule": "convertToSharesMonotone",
+          "spec": "certora/specs/rate-accumulator/impair_math.spec",
+          "conf": "certora/confs/rate-accumulator-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf"
+        },
+        {
+          "rule": "assetsSharesAssetsRoundTrip",
+          "spec": "certora/specs/rate-accumulator/impair_math.spec",
+          "conf": "certora/confs/rate-accumulator-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf"
+        },
+        {
+          "rule": "sharesAssetsSharesRoundTrip",
+          "spec": "certora/specs/rate-accumulator/impair_math.spec",
+          "conf": "certora/confs/rate-accumulator-p4.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Verified against its own model: ghost ERC20 balances with deterministic SafeERC20 summaries, a deterministic savings vault whose price is constant within a block, and _rpow replaced by axioms. Rounding and round trips assume nowChi() > 0; at nowChi() == 0 convertToShares reverts."
+    },
+    {
+      "id": "ap_donations_cannot_manipulate_prices_or_claims",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "donationDoesNotMovePrices",
+          "spec": "certora/specs/rate-accumulator/relational.spec",
+          "conf": "certora/confs/rate-accumulator-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e0a3bade065d4929b2bb10dee3cd38a1"
+        },
+        {
+          "rule": "donationDoesNotChangeDepositFills",
+          "spec": "certora/specs/rate-accumulator/relational.spec",
+          "conf": "certora/confs/rate-accumulator-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e0a3bade065d4929b2bb10dee3cd38a1"
+        },
+        {
+          "rule": "donationDoesNotChangePayouts",
+          "spec": "certora/specs/rate-accumulator/relational.spec",
+          "conf": "certora/confs/rate-accumulator-p3.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/e0a3bade065d4929b2bb10dee3cd38a1"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Verified against its own model: ghost ERC20 balances with deterministic SafeERC20 summaries, a deterministic savings vault whose price is constant within a block, and _rpow replaced by axioms."
+    },
+    {
+      "id": "deposit_redeem_round_trip_creates_no_value",
+      "status": "not_proven",
+      "rules": [
+        {
+          "rule": "deposit_redeem_round_trip_creates_no_value_direct",
+          "spec": "certora/specs/redemptions-and-fees.spec",
+          "conf": "certora/confs/redemptions-and-fees-p2.conf",
+          "result": "timeout",
+          "job_url": "https://prover.certora.com/output/7508195/4b33f727cbe94fb4a8753de0ff907946"
+        },
+        {
+          "rule": "deposit_redeem_round_trip_creates_no_value_claimable",
+          "spec": "certora/specs/redemptions-and-fees.spec",
+          "conf": "certora/confs/redemptions-and-fees-p2.conf",
+          "result": "timeout",
+          "job_url": "https://prover.certora.com/output/7508195/4b33f727cbe94fb4a8753de0ff907946"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Both payout-route cases timed out after two reformulations (drip-state normalization, then a payout-route case split with a nonlinear solver strategy). Earlier counterexamples started from unreachable states."
+    },
+    {
+      "id": "redeem_fill_burns_exactly_filled_shares",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "redeem_fill_burns_exactly_filled_shares",
+          "spec": "certora/specs/redemptions-and-fees.spec",
+          "conf": "certora/confs/redemptions-and-fees-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/1e6a90a1d2bc40b493145226f1fae3ca"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Holds for processor calls within the optimistic loop bound (loop_iter 3: up to four loop bodies per call); longer queue scans are not covered."
+    },
+    {
+      "id": "split_deposit_fill_never_mints_more",
+      "status": "not_proven",
+      "rules": [
+        {
+          "rule": "split_deposit_fill_never_mints_more",
+          "spec": "certora/specs/deposits.spec",
+          "conf": "certora/confs/deposits-p1.conf",
+          "result": "timeout",
+          "job_url": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "The comparison timed out after two reformulations (nonlinear composition of floor divisions); the hosted timeout service was unavailable. The rule compares only the mints attributable to fills of the head entry, within the loop bound."
+    },
+    {
+      "id": "split_redeem_fill_never_pays_more",
+      "status": "not_proven",
+      "rules": [
+        {
+          "rule": "split_redeem_fill_never_pays_more_direct",
+          "spec": "certora/specs/redemptions-and-fees.spec",
+          "conf": "certora/confs/redemptions-and-fees-p3.conf",
+          "result": "timeout",
+          "job_url": "https://prover.certora.com/output/7508195/bb9f8897321c49e89ad9d90fe131f70b"
+        },
+        {
+          "rule": "split_redeem_fill_never_pays_more_claimable",
+          "spec": "certora/specs/redemptions-and-fees.spec",
+          "conf": "certora/confs/redemptions-and-fees-p3.conf",
+          "result": "timeout",
+          "job_url": "https://prover.certora.com/output/7508195/bb9f8897321c49e89ad9d90fe131f70b"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Both payout-route cases timed out, including with a nonlinear solver strategy (superadditivity of three nested floor divisions with two symbolic prices). The hosted timeout service was unavailable."
+    },
+    {
+      "id": "queued_redeemer_bears_impairment_like_holder",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "queued_redeemer_bears_impairment_like_holder",
+          "spec": "certora/specs/redemptions-and-fees.spec",
+          "conf": "certora/confs/redemptions-and-fees-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/9215c2659b824a36921ee4d0de630ff4"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Holds for processor calls within the optimistic loop bound (loop_iter 3: up to four loop bodies per call); longer queue scans are not covered. Verified against the linked models of the savings vault (SparkVault v1.0.1 copy), USDC and the compounding summary. The job's separate non-vacuity check did not finish before the job time limit; the same rule text passed that check in an earlier job."
+    },
+    {
+      "id": "self_funded_exit_does_not_shift_impairment",
+      "status": "not_proven",
+      "rules": [
+        {
+          "rule": "self_funded_exit_does_not_shift_impairment",
+          "spec": "certora/specs/redemptions-and-fees-p36.spec",
+          "conf": "certora/confs/redemptions-and-fees-p4.conf",
+          "result": "violated",
+          "job_url": "https://prover.certora.com/output/7508195/21488b822b6d4623a88591ec31528111"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Open. The rule is violated, but every counterexample starts from a state that contradicts a proven invariant or the model. In the last one, pendingCancelledDepositSavingsShares = 1 while the cancellation queue is empty, which pending_cancellation_total_matches_queue and cancellation_units_only_in_pending_range rule out. With that total corrected, the holder loses 1 asset unit, inside the T-5 bound. The known issue SPK-01 is therefore argued from the code but not shown by this rule."
+    },
+    {
+      "id": "deposit_filled_before_impair_bears_no_prior_loss",
+      "status": "violated",
+      "rules": [
+        {
+          "rule": "deposit_filled_before_impair_bears_no_prior_loss",
+          "spec": "certora/specs/deposits.spec",
+          "conf": "certora/confs/deposits-p1.conf",
+          "result": "violated",
+          "job_url": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+        }
+      ],
+      "findings": [
+        "F04"
+      ],
+      "faithfulness": "exact",
+      "status_note": "Known issue L-17: a deposit filled before pause and impair absorbs part of the loss. See the finding."
+    },
+    {
+      "id": "deposit_processing_makes_progress",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "deposit_processing_makes_progress",
+          "spec": "certora/specs/deposits.spec",
+          "conf": "certora/confs/deposits-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Holds for processor calls within the optimistic loop bound (loop_iter 3: up to four loop bodies per call); longer queue scans are not covered. Verified against the linked models of the savings vault (SparkVault v1.0.1 copy), USDC and the compounding summary. Adds deployment facts as premises: block.timestamp below 2^64 and a healthy savings vault (chi at least RAY, vsr in range)."
+    },
+    {
+      "id": "redeem_processing_makes_progress",
+      "status": "not_proven",
+      "rules": [
+        {
+          "rule": "redeem_processing_makes_progress",
+          "spec": "certora/specs/redemptions-and-fees.spec",
+          "conf": "certora/confs/redemptions-and-fees-p1.conf",
+          "result": "error",
+          "job_url": "https://prover.certora.com/output/7508195/060bf125eb0f441981405a5043fcb880"
+        },
+        {
+          "rule": "redeem_processing_makes_progress_blocked_owner",
+          "spec": "certora/specs/redemptions-and-fees.spec",
+          "conf": "certora/confs/redemptions-and-fees-p1.conf",
+          "result": "timeout",
+          "job_url": "https://prover.certora.com/output/7508195/060bf125eb0f441981405a5043fcb880"
+        },
+        {
+          "rule": "redeem_processing_makes_progress_fee_only_head",
+          "spec": "certora/specs/redemptions-and-fees.spec",
+          "conf": "certora/confs/redemptions-and-fees-p1.conf",
+          "result": "timeout",
+          "job_url": "https://prover.certora.com/output/7508195/060bf125eb0f441981405a5043fcb880"
+        },
+        {
+          "rule": "redeem_processing_makes_progress_zero_savings_fill",
+          "spec": "certora/specs/redemptions-and-fees.spec",
+          "conf": "certora/confs/redemptions-and-fees-p1.conf",
+          "result": "timeout",
+          "job_url": "https://prover.certora.com/output/7508195/060bf125eb0f441981405a5043fcb880"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "No verdict: the main rule ended in an error at the job time limit and the three case rules (blocked owner, fee-only head, zero savings fill) timed out. Every earlier counterexample started from an unreachable state."
+    },
+    {
+      "id": "cancellation_processing_makes_progress",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "eligible_cancellation_processing_advances",
+          "spec": "certora/specs/deposit-cancellations.spec",
+          "conf": "certora/confs/deposit-cancellations-p1.conf",
+          "result": "timeout",
+          "job_url": "https://prover.certora.com/output/7508195/462b98f25b6143b2a57d05544ee2025b"
+        },
+        {
+          "rule": "one_cancellation_after_sleeve_accrual",
+          "spec": "certora/specs/deposit-cancellations.spec",
+          "conf": "certora/confs/deposit-cancellations-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/5f146f43a16e4dd1b63212a87e507c0f"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "Verified for maxRequests == 1 and every maxSavingsShares >= 1, paused or not, any chi including zero, any head owner status and a blocked receiver, with the savings vault dripped at the processing timestamp and block.timestamp below 2^64. The rule for every maxRequests >= 1 timed out three times; the hosted timeout service was unavailable. Verified against the linked models of the savings vault (SparkVault v1.0.1 copy), USDC and the compounding summary."
+    },
+    {
+      "id": "unprivileged_call_cannot_block_processing",
+      "status": "not_proven",
+      "rules": [
+        {
+          "rule": "unprivileged_call_cannot_block_deposit_processing",
+          "spec": "certora/specs/deposits.spec",
+          "conf": "certora/logs/deposits-r3f1.conf",
+          "result": "violated",
+          "job_url": "https://prover.certora.com/output/7508195/c0e354b92ef34ef5b8b21f2e8fb8c631"
+        },
+        {
+          "rule": "unprivileged_call_cannot_block_deposit_processing_without_d4",
+          "spec": "certora/specs/deposits.spec",
+          "conf": "certora/logs/deposits-r3f1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/c0e354b92ef34ef5b8b21f2e8fb8c631"
+        },
+        {
+          "rule": "unprivileged_call_cannot_block_cancellation_processing",
+          "spec": "certora/specs/deposits.spec",
+          "conf": "certora/confs/deposits-p3.conf",
+          "result": "error",
+          "job_url": "https://prover.certora.com/output/7508195/3c13d20596ef46558498d07d5ed68d79"
+        },
+        {
+          "rule": "unprivileged_call_cannot_block_redeem_processing",
+          "spec": "certora/specs/deposits.spec",
+          "conf": "certora/confs/deposits-p4.conf",
+          "result": "error",
+          "job_url": "https://prover.certora.com/output/7508195/f3156678c9e54b62901d7bfcc92c4922"
+        },
+        {
+          "rule": "role_free_caller_cannot_run_gated_entry_points",
+          "spec": "certora/specs/deposits.spec",
+          "conf": "certora/confs/deposits-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "Deposits: the literal rule fails only when a role-free owner's full cancellation or redeem lets processing reach an entry whose owner is not REGISTERED, which is documented behaviour (design.md D-4) that the claim scopes out. With that condition excluded, all 12 role-free calls verified. Cancellation and redeem processors: no verdict, every instance hit the job time limit, also with four methods per job. Every role-gated entry point reverts for a caller with no role (19 methods verified). upgradeToAndCall is not covered. The relational rules assume declared account-status values (supported by a separate verified rule) and are bounded to loop_iter 3."
+    },
+    {
+      "id": "registered_owner_can_always_cancel_own_deposit",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "eligible_registered_owner_can_cancel",
+          "spec": "certora/specs/deposit-cancellations.spec",
+          "conf": "certora/confs/deposit-cancellations-p2.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/5f146f43a16e4dd1b63212a87e507c0f"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact"
+    },
+    {
+      "id": "operator_can_unblock_deposit_queue",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "operator_can_unblock_deposit_queue",
+          "spec": "certora/specs/deposits.spec",
+          "conf": "certora/confs/deposits-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Verified against the linked models of the savings vault (SparkVault v1.0.1 copy), USDC and the compounding summary. The two operator steps may run in the same block or later blocks; maxRequests is 1, so the loop bound does not cut the call."
+    },
+    {
+      "id": "new_requests_have_nonzero_shares",
+      "status": "violated",
+      "rules": [
+        {
+          "rule": "new_requests_have_nonzero_shares_initialized",
+          "spec": "certora/specs/deposits-requests.spec",
+          "conf": "certora/confs/deposits-p5.conf",
+          "result": "violated",
+          "job_url": "https://prover.certora.com/output/7508195/f57dd58aba884a73bc6dc9c33f05712c"
+        },
+        {
+          "rule": "new_requests_have_nonzero_shares",
+          "spec": "certora/specs/deposits.spec",
+          "conf": "certora/confs/deposits-p1.conf",
+          "result": "violated",
+          "job_url": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+        }
+      ],
+      "findings": [
+        "F02"
+      ],
+      "faithfulness": "exact",
+      "status_note": "Cancellations verified. Deposits and redeems violated: known issue C10 (zero-share requests). The older rule new_requests_have_nonzero_shares is superseded and not counted: its counterexamples start from states the setters exclude (a zero minimum, or the vault as caller)."
+    },
+    {
+      "id": "role_membership_changes_only_by_admin_or_self",
+      "status": "verified",
+      "rules": [
+        {
+          "rule": "membership_change_requires_admin",
+          "spec": "certora/specs/roles-and-configuration.spec",
+          "conf": "certora/confs/role-review-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/08cf5d6b94e9474e8b1fed1eee3cff8a"
+        },
+        {
+          "rule": "renunciation_changes_only_own_role",
+          "spec": "certora/specs/roles-and-configuration.spec",
+          "conf": "certora/confs/role-review-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/08cf5d6b94e9474e8b1fed1eee3cff8a"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact"
+    },
+    {
+      "id": "partially_trusted_roles_never_left_empty",
+      "status": "violated",
+      "rules": [
+        {
+          "rule": "critical_role_remains_staffed",
+          "spec": "certora/specs/roles-and-configuration.spec",
+          "conf": "certora/confs/role-review-p1.conf",
+          "result": "violated",
+          "job_url": "https://prover.certora.com/output/7508195/08cf5d6b94e9474e8b1fed1eee3cff8a"
+        }
+      ],
+      "findings": [
+        "F03"
+      ],
+      "faithfulness": "exact",
+      "status_note": "Violated only by renounceRole: the last member of OPERATOR_ROLE or UNPAUSER_ROLE can renounce, and no last-member check exists. Documented; see the finding."
+    },
+    {
+      "id": "eoa_permit_binds_signed_terms",
+      "status": "violated",
+      "rules": [
+        {
+          "rule": "signature_bytes_nonce_matches_uint256_successor",
+          "spec": "certora/specs/permit-nonce-transition.spec",
+          "conf": "certora/confs/permit-nonce-transition-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7af16caed8ea4a308f432a98864fafa3"
+        },
+        {
+          "rule": "signature_fields_nonce_matches_uint256_successor",
+          "spec": "certora/specs/permit-nonce-transition.spec",
+          "conf": "certora/confs/permit-nonce-transition-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/7af16caed8ea4a308f432a98864fafa3"
+        },
+        {
+          "rule": "signature_bytes_bind_all_terms",
+          "spec": "certora/specs/share-ledger-and-permit.spec",
+          "conf": "certora/confs/share-ledger-and-permit-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/3ab82f2bc8864721bd907d743433c024"
+        },
+        {
+          "rule": "signature_bytes_consume_one_nonce",
+          "spec": "certora/specs/share-ledger-and-permit.spec",
+          "conf": "certora/confs/share-ledger-and-permit-p1.conf",
+          "result": "violated",
+          "job_url": "https://prover.certora.com/output/7508195/3ab82f2bc8864721bd907d743433c024"
+        },
+        {
+          "rule": "signature_fields_consume_one_nonce",
+          "spec": "certora/specs/share-ledger-and-permit.spec",
+          "conf": "certora/confs/share-ledger-and-permit-p1.conf",
+          "result": "violated",
+          "job_url": "https://prover.certora.com/output/7508195/3ab82f2bc8864721bd907d743433c024"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "exact",
+      "status_note": "Signed terms are bound (verified). The nonce rules fail only at nonces[owner] = 2^256 - 1, where the unchecked increment wraps to 0; both overloads are verified to set the nonce to its uint256 successor. Reaching that nonce takes 2^256 - 1 earlier permits by the same owner, so the failure is not reachable and is not a finding."
+    },
+    {
+      "id": "contract_owner_permit_requires_magic_value",
+      "status": "partial",
+      "rules": [
+        {
+          "rule": "wallet_must_authorize_signature_bytes",
+          "spec": "certora/specs/share-ledger-and-permit.spec",
+          "conf": "certora/confs/share-ledger-and-permit-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/3ab82f2bc8864721bd907d743433c024"
+        },
+        {
+          "rule": "wallet_must_authorize_signature_fields",
+          "spec": "certora/specs/share-ledger-and-permit.spec",
+          "conf": "certora/confs/share-ledger-and-permit-p1.conf",
+          "result": "verified",
+          "job_url": "https://prover.certora.com/output/7508195/3ab82f2bc8864721bd907d743433c024"
+        }
+      ],
+      "findings": [],
+      "faithfulness": "partial",
+      "status_note": "One symbolic contract signer covers every response of a single isValidSignature call (failure, short data, wrong word). Behaviour that depends on the identity of other contract owners is not covered."
+    },
+    {
+      "id": "transfer_from_requires_allowance_for_any_amount",
+      "status": "violated",
+      "rules": [
+        {
+          "rule": "delegated_transfer_requires_positive_allowance",
+          "spec": "certora/specs/share-ledger-and-permit.spec",
+          "conf": "certora/confs/share-ledger-and-permit-p2.conf",
+          "result": "violated",
+          "job_url": "https://prover.certora.com/output/7508195/a009b58ef0fb4dbb817c79d6d36d0aac"
+        }
+      ],
+      "findings": [
+        "F01"
+      ],
+      "faithfulness": "exact",
+      "status_note": "Violated at amount 0: known issue SPK-02. See the finding."
+    }
+  ],
+  "models": [
+    {
+      "name": "Savings vault (spUSDC) copy",
+      "source": "sparkdotfi/spark-vaults-v2 v1.0.1, commit 0a686ba2fcf874bc1542171a323779ba73ac2dc5, src/SparkVault.sol, copied into certora/harnesses/SavingsVaultHarness.sol (drip, nowChi, convert functions, maxRedeem, maxWithdraw, deposit, redeem, transfer).",
+      "assumptions": [
+        {
+          "text": "vsr is in [RAY, MAX_VSR], chi >= RAY and rho <= block.timestamp.",
+          "justified": true,
+          "justification": "SparkVault v1.0.1 sets these at initialization and its setter enforces the bounds (design.md A-5)."
+        },
+        {
+          "text": "totalSupply * nowChi() fits in uint256 and the share supply is at most 2^128.",
+          "justified": true,
+          "justification": "design.md A-13 and A-16."
+        },
+        {
+          "text": "No callbacks into the vault.",
+          "justified": true,
+          "justification": "design.md A-14; SparkVault has no hooks."
+        },
+        {
+          "text": "balanceOf(vault) <= totalSupply.",
+          "justified": true,
+          "justification": "SparkVault mints with a checked totalSupply addition."
+        }
+      ],
+      "properties": [
+        "cancellation_processing_makes_progress",
+        "cancellation_request_keeps_deposit_owner",
+        "claim_liveness_independent_of_pause_and_chi",
+        "claim_outcome_independent_of_caller",
+        "claim_pays_exact_balance_to_owner_once",
+        "claim_state_settled_before_asset_transfer",
+        "claimable_assets_are_backed",
+        "claimable_decreases_only_by_own_claim_to_zero",
+        "claims_of_different_owners_commute",
+        "claims_unaffected_by_rate_and_impairment",
+        "contract_owner_permit_requires_magic_value",
+        "deposit_processing_makes_progress",
+        "direct_route_used_when_owner_can_receive",
+        "each_fill_paid_once_and_consumes_savings_shares_once",
+        "eoa_permit_binds_signed_terms",
+        "failed_claim_keeps_credit",
+        "fallback_credit_equals_vault_asset_inflow",
+        "free_backing_reduced_only_by_take_and_redeem_fills",
+        "freeze_and_unfreeze_preserve_claim_and_balance",
+        "net_backing_margin_never_decreases_within_block",
+        "no_claimable_for_vault_or_zero_address",
+        "operator_can_unblock_deposit_queue",
+        "payouts_reach_only_request_owners",
+        "pending_cancellation_total_matches_queue",
+        "pending_deposit_total_matches_queue",
+        "pending_redeem_total_matches_queue",
+        "processed_entries_are_empty_and_heads_in_range",
+        "queue_heads_and_lengths_never_decrease",
+        "queued_redeemer_bears_impairment_like_holder",
+        "rate_state_is_sane",
+        "redeem_fill_burns_exactly_filled_shares",
+        "registered_owner_can_always_cancel_own_deposit",
+        "request_owner_is_immutable",
+        "request_shares_never_increase",
+        "role_membership_changes_only_by_admin_or_self",
+        "same_block_price_moves_only_by_impair",
+        "self_transfer_changes_nothing",
+        "shares_leave_only_with_owner_consent",
+        "total_claimable_equals_sum_of_claimable",
+        "total_supply_equals_sum_of_balances",
+        "unprivileged_call_cannot_block_processing",
+        "vault_asset_balance_lowered_only_by_claim",
+        "vault_balance_equals_pending_redeem_shares",
+        "zero_asset_fill_neither_reverts_nor_credits"
+      ]
+    },
+    {
+      "name": "USDC model",
+      "source": "certora/harnesses/AssetHarness.sol, written from the USDC interface and design.md A-8 to A-10; the FiatToken code was not read.",
+      "assumptions": [
+        {
+          "text": "Transfers move the exact amount, with no fee, rebasing or callback, and revert for address(0) or for one chosen blocked receiver that is never the vault or the savings vault.",
+          "justified": true,
+          "justification": "design.md A-8, A-9 and A-10."
+        },
+        {
+          "text": "Balances sum to at most totalSupply, and totalSupply is at most 2^128.",
+          "justified": true,
+          "justification": "ERC-20 ledger and design.md A-16."
+        },
+        {
+          "text": "A token-wide pause, or more than one blacklisted receiver, is not modelled.",
+          "justified": false,
+          "justification": "Out of scope per threat_model.md L-09. A token-wide USDC pause would stop every payout; no result here covers it."
+        }
+      ],
+      "properties": [
+        "cancellation_processing_makes_progress",
+        "cancellation_request_keeps_deposit_owner",
+        "claim_liveness_independent_of_pause_and_chi",
+        "claim_outcome_independent_of_caller",
+        "claim_pays_exact_balance_to_owner_once",
+        "claim_state_settled_before_asset_transfer",
+        "claimable_assets_are_backed",
+        "claimable_decreases_only_by_own_claim_to_zero",
+        "claims_of_different_owners_commute",
+        "claims_unaffected_by_rate_and_impairment",
+        "contract_owner_permit_requires_magic_value",
+        "deposit_processing_makes_progress",
+        "direct_route_used_when_owner_can_receive",
+        "each_fill_paid_once_and_consumes_savings_shares_once",
+        "eoa_permit_binds_signed_terms",
+        "failed_claim_keeps_credit",
+        "fallback_credit_equals_vault_asset_inflow",
+        "free_backing_reduced_only_by_take_and_redeem_fills",
+        "freeze_and_unfreeze_preserve_claim_and_balance",
+        "net_backing_margin_never_decreases_within_block",
+        "no_claimable_for_vault_or_zero_address",
+        "operator_can_unblock_deposit_queue",
+        "payouts_reach_only_request_owners",
+        "pending_cancellation_total_matches_queue",
+        "pending_deposit_total_matches_queue",
+        "pending_redeem_total_matches_queue",
+        "processed_entries_are_empty_and_heads_in_range",
+        "queue_heads_and_lengths_never_decrease",
+        "queued_redeemer_bears_impairment_like_holder",
+        "rate_state_is_sane",
+        "redeem_fill_burns_exactly_filled_shares",
+        "registered_owner_can_always_cancel_own_deposit",
+        "request_owner_is_immutable",
+        "request_shares_never_increase",
+        "role_membership_changes_only_by_admin_or_self",
+        "same_block_price_moves_only_by_impair",
+        "self_transfer_changes_nothing",
+        "shares_leave_only_with_owner_consent",
+        "total_claimable_equals_sum_of_claimable",
+        "total_supply_equals_sum_of_balances",
+        "unprivileged_call_cannot_block_processing",
+        "vault_asset_balance_lowered_only_by_claim",
+        "vault_balance_equals_pending_redeem_shares",
+        "zero_asset_fill_neither_reverts_nor_credits"
+      ]
+    },
+    {
+      "name": "Compounding summary of _rpow (linked setup)",
+      "source": "certora/specs/scene.spec compoundAtRay, replacing _rpow in the vault and in the savings vault copy (src/SparkPrimeVault.sol:1099).",
+      "assumptions": [
+        {
+          "text": "_rpow is deterministic, equals RAY at exponent 0 and is monotone for a base of at least RAY.",
+          "justified": true,
+          "justification": "Matches the real routine on non-reverting inputs; the rate model's rules check exponents 0 and 1 on the real code."
+        },
+        {
+          "text": "The real routine's overflow reverts are dropped.",
+          "justified": true,
+          "justification": "The progress rules carry a premise that drip() does not revert on the same arguments, or start from a state already dripped in the block, so no dropped revert can make them pass."
+        },
+        {
+          "text": "The rules for unprivileged_call_cannot_block_processing, split_deposit_fill_never_mints_more and deposit_filled_before_impair_bears_no_prior_loss call drip() without that premise, so an _rpow overflow revert is not modelled there.",
+          "justified": false,
+          "justification": "Not argued by the run."
+        },
+        {
+          "text": "The exact rounding of the assembly exponentiation is not checked.",
+          "justified": false,
+          "justification": null
+        }
+      ],
+      "properties": [
+        "cancellation_processing_makes_progress",
+        "cancellation_request_keeps_deposit_owner",
+        "claim_liveness_independent_of_pause_and_chi",
+        "claim_outcome_independent_of_caller",
+        "claim_pays_exact_balance_to_owner_once",
+        "claim_state_settled_before_asset_transfer",
+        "claimable_assets_are_backed",
+        "claimable_decreases_only_by_own_claim_to_zero",
+        "claims_of_different_owners_commute",
+        "claims_unaffected_by_rate_and_impairment",
+        "contract_owner_permit_requires_magic_value",
+        "deposit_processing_makes_progress",
+        "direct_route_used_when_owner_can_receive",
+        "each_fill_paid_once_and_consumes_savings_shares_once",
+        "eoa_permit_binds_signed_terms",
+        "failed_claim_keeps_credit",
+        "fallback_credit_equals_vault_asset_inflow",
+        "free_backing_reduced_only_by_take_and_redeem_fills",
+        "freeze_and_unfreeze_preserve_claim_and_balance",
+        "net_backing_margin_never_decreases_within_block",
+        "no_claimable_for_vault_or_zero_address",
+        "operator_can_unblock_deposit_queue",
+        "payouts_reach_only_request_owners",
+        "pending_cancellation_total_matches_queue",
+        "pending_deposit_total_matches_queue",
+        "pending_redeem_total_matches_queue",
+        "processed_entries_are_empty_and_heads_in_range",
+        "queue_heads_and_lengths_never_decrease",
+        "queued_redeemer_bears_impairment_like_holder",
+        "rate_state_is_sane",
+        "redeem_fill_burns_exactly_filled_shares",
+        "registered_owner_can_always_cancel_own_deposit",
+        "request_owner_is_immutable",
+        "request_shares_never_increase",
+        "role_membership_changes_only_by_admin_or_self",
+        "same_block_price_moves_only_by_impair",
+        "self_transfer_changes_nothing",
+        "shares_leave_only_with_owner_consent",
+        "total_claimable_equals_sum_of_claimable",
+        "total_supply_equals_sum_of_balances",
+        "unprivileged_call_cannot_block_processing",
+        "vault_asset_balance_lowered_only_by_claim",
+        "vault_balance_equals_pending_redeem_shares",
+        "zero_asset_fill_neither_reverts_nor_credits"
+      ]
+    },
+    {
+      "name": "Contract signature validator",
+      "source": "certora/harnesses/SignatureWalletHarness.sol, from the ERC-1271 call made by SparkPrimeVault._isValidSignature.",
+      "assumptions": [
+        {
+          "text": "One read-only contract signer can return any success flag, return length and first word.",
+          "justified": true,
+          "justification": "The vault checks only call success, return length and the decoded magic value."
+        }
+      ],
+      "properties": [
+        "contract_owner_permit_requires_magic_value"
+      ]
+    },
+    {
+      "name": "Ghost ERC20 tokens with deterministic SafeERC20 summaries (rate accumulator model)",
+      "source": "certora/specs/summaries/custom_summaries.spec and certora/specs/rate-accumulator/common.spec; interface and documentation only.",
+      "assumptions": [
+        {
+          "text": "Transfers move exactly the amount and fail only on insufficient balance or allowance.",
+          "justified": true,
+          "justification": "design.md A-9."
+        },
+        {
+          "text": "Blocklists (A-10), the SafeERC20 failure for a token without code, and the revert on a transfer to address(0) are not modelled.",
+          "justified": true,
+          "justification": "No liveness rule of this model moves tokens; one-run safety rules lose only revert paths, which write nothing; two-run rules see the same token state and receiver in both runs."
+        },
+        {
+          "text": "Fee-on-transfer, rebasing, hooks and re-entrancy are excluded.",
+          "justified": true,
+          "justification": "design.md A-9 and A-14."
+        }
+      ],
+      "properties": [
+        "ap_initialization_yields_zero_rate",
+        "ap_accumulator_changes_only_by_accrual_or_impair",
+        "ap_accrual_compounds_with_time_and_rate",
+        "ap_drip_stores_projection_and_is_idempotent",
+        "ap_rate_change_gated_and_not_retroactive",
+        "ap_impair_gated_yet_possible",
+        "ap_impair_changes_only_chi",
+        "ap_impair_write_down_bounded_and_pro_rata",
+        "ap_full_impairment_zeroes_value_keeps_exits_open",
+        "ap_queue_fills_priced_at_live_accumulator",
+        "ap_conversions_round_down_and_monotone",
+        "ap_holder_value_falls_only_by_impair",
+        "ap_supply_frozen_between_pause_and_impair",
+        "ap_donations_cannot_manipulate_prices_or_claims",
+        "ap_asset_views_consistent_and_side_effect_free"
+      ]
+    },
+    {
+      "name": "Deterministic savings vault (rate accumulator model)",
+      "source": "certora/specs/rate-accumulator/savings_model.spec; interface and documentation only.",
+      "assumptions": [
+        {
+          "text": "The savings price is constant within a block; deposit pulls assets and credits shares; redeem reverts deterministically or when the holder lacks shares.",
+          "justified": true,
+          "justification": "design.md A-12."
+        },
+        {
+          "text": "Fees, allowance checks for a non-owner redeem, price moves inside a transaction and re-entrancy are excluded.",
+          "justified": true,
+          "justification": "SparkVault v1.0.1 has no fees and is only called by the vault for itself; A-14 excludes callbacks."
+        }
+      ],
+      "properties": [
+        "ap_initialization_yields_zero_rate",
+        "ap_accumulator_changes_only_by_accrual_or_impair",
+        "ap_accrual_compounds_with_time_and_rate",
+        "ap_drip_stores_projection_and_is_idempotent",
+        "ap_rate_change_gated_and_not_retroactive",
+        "ap_impair_gated_yet_possible",
+        "ap_impair_changes_only_chi",
+        "ap_impair_write_down_bounded_and_pro_rata",
+        "ap_full_impairment_zeroes_value_keeps_exits_open",
+        "ap_queue_fills_priced_at_live_accumulator",
+        "ap_conversions_round_down_and_monotone",
+        "ap_holder_value_falls_only_by_impair",
+        "ap_supply_frozen_between_pause_and_impair",
+        "ap_donations_cannot_manipulate_prices_or_claims",
+        "ap_asset_views_consistent_and_side_effect_free"
+      ]
+    },
+    {
+      "name": "_rpow axioms (rate accumulator model)",
+      "source": "certora/specs/rate-accumulator/rpow_model.spec, from src/SparkPrimeVault.sol:1099.",
+      "assumptions": [
+        {
+          "text": "A1 (exponent 0 gives RAY) and A3 (exponent 1 gives the base).",
+          "justified": true,
+          "justification": "Checked on the real _rpow by rpowExponentZero and rpowExponentOne."
+        },
+        {
+          "text": "A2 (base RAY gives RAY), A4 (base >= RAY gives >= RAY), A5 (monotone in the exponent), A6 (monotone in the base).",
+          "justified": true,
+          "justification": "Argued from the code at each axiom; not checked by the prover. nowChiMonotoneInTime and holderValueNeverFallsOverTime rest on A5; accrualNeverLowersChi, impairDripStepNeverLowersChi and accrualCastIsLossless on A4; nowChiMonotoneInRate on A6; initializeSetsZeroYieldRate on A2."
+        },
+        {
+          "text": "The summary reverts where the real code succeeds for a growth factor in [2^255/RAY, 2^256/RAY) with a small chi.",
+          "justified": true,
+          "justification": "That needs more than about 75 years at MAX_VSR without a drip; only success paths are lost."
+        }
+      ],
+      "properties": [
+        "ap_initialization_yields_zero_rate",
+        "ap_accumulator_changes_only_by_accrual_or_impair",
+        "ap_accrual_compounds_with_time_and_rate",
+        "ap_drip_stores_projection_and_is_idempotent",
+        "ap_rate_change_gated_and_not_retroactive",
+        "ap_impair_gated_yet_possible",
+        "ap_impair_changes_only_chi",
+        "ap_impair_write_down_bounded_and_pro_rata",
+        "ap_full_impairment_zeroes_value_keeps_exits_open",
+        "ap_queue_fills_priced_at_live_accumulator",
+        "ap_conversions_round_down_and_monotone",
+        "ap_holder_value_falls_only_by_impair",
+        "ap_supply_frozen_between_pause_and_impair",
+        "ap_donations_cannot_manipulate_prices_or_claims",
+        "ap_asset_views_consistent_and_side_effect_free"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "description": "Queue processors are checked with an optimistic loop bound (loop_iter 3: up to four loop bodies per call). Calls that visit more entries are not covered.",
+      "properties": [
+        "ap_queue_fills_priced_at_live_accumulator",
+        "claimable_assets_are_backed",
+        "claimable_decreases_only_by_own_claim_to_zero",
+        "deposit_filled_before_impair_bears_no_prior_loss",
+        "deposit_processing_makes_progress",
+        "each_fill_paid_once_and_consumes_savings_shares_once",
+        "fallback_credit_equals_vault_asset_inflow",
+        "free_backing_reduced_only_by_take_and_redeem_fills",
+        "freeze_and_unfreeze_preserve_claim_and_balance",
+        "full_impairment_keeps_exits_open",
+        "net_backing_margin_never_decreases_within_block",
+        "no_claimable_for_vault_or_zero_address",
+        "payouts_reach_only_request_owners",
+        "pending_cancellation_total_matches_queue",
+        "pending_deposit_total_matches_queue",
+        "pending_redeem_total_matches_queue",
+        "processed_entries_are_empty_and_heads_in_range",
+        "queue_heads_and_lengths_never_decrease",
+        "queued_redeemer_bears_impairment_like_holder",
+        "redeem_fill_burns_exactly_filled_shares",
+        "request_owner_is_immutable",
+        "request_shares_never_increase",
+        "shares_leave_only_with_owner_consent",
+        "split_deposit_fill_never_mints_more",
+        "total_claimable_equals_sum_of_claimable",
+        "total_supply_equals_sum_of_balances",
+        "unprivileged_call_cannot_block_processing",
+        "vault_asset_balance_lowered_only_by_claim",
+        "vault_balance_equals_pending_redeem_shares"
+      ]
+    },
+    {
+      "description": "The prover gave no verdict (timeout or job time limit) after the available reformulations; the hosted timeout service was unavailable. These rules show neither a proof nor a bug.",
+      "properties": [
+        "split_deposit_fill_never_mints_more",
+        "unprivileged_call_cannot_block_processing",
+        "cancellation_processing_makes_progress",
+        "deposit_redeem_round_trip_creates_no_value",
+        "split_redeem_fill_never_pays_more",
+        "redeem_processing_makes_progress",
+        "net_backing_margin_never_decreases_within_block",
+        "blocked_receiver_cannot_block_payout_queues",
+        "owner_status_never_blocks_or_changes_payout",
+        "fallback_credits_accumulate_additively",
+        "full_impairment_keeps_exits_open"
+      ]
+    },
+    {
+      "description": "self_funded_exit_does_not_shift_impairment is open: every counterexample started from a state that contradicts a proven invariant or the model (asset balances near 2^255; the savings vault as the requester; pending cancellation shares outside the queue range; pendingCancelledDepositSavingsShares = 1 with an empty cancellation queue). The known issue SPK-01 is argued from the code, not shown by a rule.",
+      "properties": [
+        "self_funded_exit_does_not_shift_impairment"
+      ]
+    },
+    {
+      "description": "upgradeToAndCall is removed from the verification setup, so parametric rules do not cover it, and no rule checks that a role-free caller cannot upgrade.",
+      "properties": [
+        "request_owner_is_immutable",
+        "request_shares_never_increase",
+        "queue_heads_and_lengths_never_decrease",
+        "unprivileged_call_cannot_block_processing",
+        "shares_leave_only_with_owner_consent",
+        "same_block_price_moves_only_by_impair",
+        "ap_accumulator_changes_only_by_accrual_or_impair",
+        "ap_supply_frozen_between_pause_and_impair",
+        "ap_holder_value_falls_only_by_impair"
+      ]
+    },
+    {
+      "description": "The checks run on the implementation with symbolic storage. Deployment through the ERC1967 proxy, atomic initialization and authorized upgrades are not established.",
+      "properties": [
+        "total_supply_equals_sum_of_balances",
+        "vault_balance_equals_pending_redeem_shares",
+        "pending_deposit_total_matches_queue",
+        "pending_cancellation_total_matches_queue",
+        "pending_redeem_total_matches_queue",
+        "total_claimable_equals_sum_of_claimable",
+        "claimable_assets_are_backed",
+        "processed_entries_are_empty_and_heads_in_range",
+        "rate_state_is_sane",
+        "same_block_price_moves_only_by_impair"
+      ]
+    },
+    {
+      "description": "Narrower proofs: the rule proves only part of the claim (one-entry calls, n == 1, a documented case excluded, one representative signer).",
+      "properties": [
+        "cancellation_processing_makes_progress",
+        "unprivileged_call_cannot_block_processing",
+        "split_deposit_fill_never_mints_more",
+        "owner_status_never_blocks_or_changes_payout",
+        "freeze_and_unfreeze_preserve_claim_and_balance",
+        "each_fill_paid_once_and_consumes_savings_shares_once",
+        "direct_route_used_when_owner_can_receive",
+        "zero_asset_fill_neither_reverts_nor_credits",
+        "ap_full_impairment_zeroes_value_keeps_exits_open",
+        "contract_owner_permit_requires_magic_value",
+        "same_block_price_moves_only_by_impair"
+      ]
+    },
+    {
+      "description": "The exact rounding and overflow behaviour of the assembly _rpow is not checked; both models replace it with a summary or axioms.",
+      "properties": [
+        "cancellation_processing_makes_progress",
+        "deposit_processing_makes_progress",
+        "free_backing_reduced_only_by_take_and_redeem_fills",
+        "net_backing_margin_never_decreases_within_block",
+        "operator_can_unblock_deposit_queue",
+        "queued_redeemer_bears_impairment_like_holder",
+        "rate_state_is_sane",
+        "same_block_price_moves_only_by_impair",
+        "ap_accrual_compounds_with_time_and_rate",
+        "ap_accumulator_changes_only_by_accrual_or_impair",
+        "ap_holder_value_falls_only_by_impair"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "component": {
+    "name": "Payouts and liquidity",
+    "description": "Routes savings redemptions, reserves fallback USDC credits and reports available local liquidity."
+  },
+  "properties": [
+    {
+      "id": "net_backing_margin_never_decreases_within_block",
+      "sort": "safety_property",
+      "description": "Inside one block, for every vault method except `take` (and `upgradeToAndCall`), the net backing margin after the call is at least the margin before the call.",
+      "source": "user"
+    },
+    {
+      "id": "free_backing_reduced_only_by_take_and_redeem_fills",
+      "sort": "safety_property",
+      "description": "No vault method other than `take` and `processPendingRedeems` lowers the free backing (signed).",
+      "source": "user"
+    },
+    {
+      "id": "payouts_reach_only_request_owners",
+      "sort": "safety_property",
+      "description": "In `processPendingDepositCancellations` and `processPendingRedeems`, the asset balance of an account other than the vault and the savings vault, and the claimable balance of any account, rise only if that account owns a request filled in the call.",
+      "source": "user"
+    },
+    {
+      "id": "blocked_receiver_cannot_block_payout_queues",
+      "sort": "attack_vector",
+      "description": "For each of `processPendingDepositCancellations` and `processPendingRedeems`: from the same state, if the call succeeds when asset transfers to account X succeed, it also succeeds when asset transfers to X revert. X is neither the vault nor the savings vault.",
+      "source": "user"
+    },
+    {
+      "id": "owner_status_never_blocks_or_changes_payout",
+      "sort": "attack_vector",
+      "description": "Take two states that differ only in accountStatusOf[O], where O owns a pending cancellation or redeem entry. If processPendingDepositCancellations(m, n), or processPendingRedeems(m, n) when not paused, succeeds in one state, it succeeds in the other. O's total proceeds (direct plus claimable rise) are equal in both. Queue heads and every other owner's proceeds are identical. (Involves: Payout and claim, Account status (compliance), Deposit cancellation queue, Redeem queue and redeem fee.)",
+      "source": "user"
+    },
+    {
+      "id": "claim_state_settled_before_asset_transfer",
+      "sort": "attack_vector",
+      "description": "In claim(owner), at the moment control reaches the asset transfer to the owner, claimableAssetsOf[owner] is already 0 and totalClaimable is already lower by the paid amount. So a re-entrant claim(owner) or process call during that transfer finds nothing to claim, and the owner's total receipt from one credit never exceeds that credit. (Involves: Payout and claim, Underlying Asset.)",
+      "source": "user"
+    },
+    {
+      "id": "fallback_credits_accumulate_additively",
+      "sort": "safety_property",
+      "description": "Suppose owner O receives fallback credits a1..ak, from several entries, both payout queues, several calls or partial fills. claimableAssetsOf[O] then equals its prior value plus a1+...+ak. An earlier unclaimed credit is never overwritten or reduced. A later claim(O) pays exactly the total. (Involves: Payout and claim, Deposit cancellation queue, Redeem queue and redeem fee.)",
+      "source": "user"
+    },
+    {
+      "id": "failed_claim_keeps_credit",
+      "sort": "safety_property",
+      "description": "If claim(owner) reverts because the asset transfer to the owner reverts, claimableAssetsOf[owner] and totalClaimable are unchanged. Once the block is lifted, claim(owner) succeeds and pays the full recorded amount. (Involves: Payout and claim, Underlying Asset.)",
+      "source": "user"
+    },
+    {
+      "id": "freeze_and_unfreeze_preserve_claim_and_balance",
+      "sort": "safety_property",
+      "description": "setAccountStatus never changes claimableAssetsOf or totalClaimable. Suppose FROZEN account a has claim c > 0 and is set to NONE or REGISTERED. Then claim(a) by any non-FROZEN caller, with the asset transfer to a not blocked, succeeds and pays exactly c plus any credits added in between. a can also transfer its full, unchanged balance. (Involves: Account status (compliance), Payout and claim, ERC-20 token and permit, Warden.)",
+      "source": "user"
+    },
+    {
+      "id": "claims_of_different_owners_commute",
+      "sort": "safety_property",
+      "description": "Take distinct owners O1 and O2 with nonzero claimable balances, neither FROZEN, with transfers to both succeeding. claim(O1) then claim(O2) succeeds exactly when claim(O2) then claim(O1) succeeds, and both orders end in identical states. One owner's claim never makes another's revert. (Involves: Payout and claim, Underlying Asset.)",
+      "source": "user"
+    },
+    {
+      "id": "each_fill_paid_once_and_consumes_savings_shares_once",
+      "sort": "safety_property",
+      "description": "For every fill of a request owned by O in processPendingDepositCancellations or processPendingRedeems, exactly one of two outcomes holds. Either O's asset balance rises by the assets paid and claimableAssetsOf[O] stays unchanged, or O's asset balance stays unchanged and claimableAssetsOf[O] rises by the assets received. The vault's savings-share balance falls by exactly the savings shares computed for that fill. For a redeem fill that amount is savings.convertToShares(convertToAssets(burned)). This holds on both routes: a failed direct attempt consumes no savings shares in addition to the fallback. Over a whole call, the savings-share balance falls by exactly the sum of the per-fill amounts. (Involves: Payout and claim, Redeem queue and redeem fee, Deposit cancellation queue, Savings Vault.)",
+      "source": "user"
+    },
+    {
+      "id": "fallback_credit_equals_vault_asset_inflow",
+      "sort": "safety_property",
+      "description": "In processPendingDepositCancellations and processPendingRedeems, the increase of totalClaimable equals the increase of asset.balanceOf(vault), strictly (T-7). The sum of the claimableAssetsOf increases over the owners of the entries filled in the call equals the same amount. (Involves: Payout and claim, Deposit cancellation queue, Redeem queue and redeem fee, Underlying Asset, Savings Vault.)",
+      "source": "user"
+    },
+    {
+      "id": "vault_asset_balance_lowered_only_by_claim",
+      "sort": "safety_property",
+      "description": "No entry point other than claim ends with a lower asset.balanceOf(vault) than it started with. requestDeposit forwards the pulled assets to the savings vault and nets zero. take, the process functions, transfers and setters never lower it. In processPendingRedeems in particular, the rise in asset.balanceOf(vault) equals exactly the rise in totalClaimable: fills are funded only from savings shares, never from asset tokens that back existing claims. (Involves: Payout and claim, Redeem queue and redeem fee, Deposit queue, Underlying Asset.)",
+      "source": "user"
+    },
+    {
+      "id": "claimable_decreases_only_by_own_claim_to_zero",
+      "sort": "safety_property",
+      "description": "claimableAssetsOf[o] decreases only through a successful claim(o), and only to zero. totalClaimable decreases only through claim, by exactly the owner's prior claimable. No other function lowers any claimable balance, admin and role functions included (impair, take, setAccountStatus, setVSR, drip).",
+      "source": "user"
+    },
+    {
+      "id": "direct_route_used_when_owner_can_receive",
+      "sort": "safety_property",
+      "description": "Consider a fill whose owner is REGISTERED at processing time, where the asset transfer to the owner does not revert and the direct call has enough gas. The owner's asset balance rises by the assets paid, and claimableAssetsOf[owner] and totalClaimable stay unchanged. (Involves: Payout and claim, Account status (compliance), Savings Vault, Underlying Asset.)",
+      "source": "user"
+    },
+    {
+      "id": "claim_pays_exact_balance_to_owner_once",
+      "sort": "safety_property",
+      "description": "A successful claim(owner) by any caller has these effects: it sets claimableAssetsOf[owner] to 0; it lowers totalClaimable and asset.balanceOf(vault) by exactly the prior claimable; it raises asset.balanceOf(owner) by exactly that amount; it returns that amount. It leaves the caller's asset balance (when caller != owner) and every other claimable balance unchanged. A second claim(owner) with no payout fill to the owner in between reverts and transfers nothing. (Involves: Payout and claim, Underlying Asset.)",
+      "source": "user"
+    },
+    {
+      "id": "claim_liveness_independent_of_pause_and_chi",
+      "sort": "safety_property",
+      "description": "claim(owner) does not revert when neither the caller nor the owner is FROZEN, claimableAssetsOf[owner] > 0, and the asset transfer to the owner does not revert. This holds paused or not, for every chi including chi == 0, and regardless of queue state or taken liquidity. (Involves: Payout and claim, Underlying Asset, Pause control, Rate accumulator and impairment.)",
+      "source": "user"
+    },
+    {
+      "id": "claims_unaffected_by_rate_and_impairment",
+      "sort": "safety_property",
+      "description": "drip, setVSR, impair and changes of nowChi() leave every claimableAssetsOf[a] and totalClaimable unchanged. (Involves: Payout and claim, Rate accumulator and impairment.)",
+      "source": "user"
+    },
+    {
+      "id": "no_claimable_for_vault_or_zero_address",
+      "sort": "invariant",
+      "description": "claimableAssetsOf[address(this)] == 0 and claimableAssetsOf[address(0)] == 0 at all times.",
+      "source": "user"
+    },
+    {
+      "id": "claim_outcome_independent_of_caller",
+      "sort": "safety_property",
+      "description": "From the same state, claim(owner) by two different non-FROZEN callers C1 and C2 either both revert or both succeed. When they succeed, the end states are identical. (Involves: Payout and claim, Account status (compliance).)",
+      "source": "user"
+    },
+    {
+      "id": "zero_asset_fill_neither_reverts_nor_credits",
+      "sort": "safety_property",
+      "description": "A fill whose savings redeem amount is zero, or whose payout is zero assets, does not make processPendingRedeems or processPendingDepositCancellations revert, whatever the owner's status. It leaves claimableAssetsOf[owner] and totalClaimable unchanged. (Involves: Payout and claim, Redeem queue and redeem fee, Deposit cancellation queue, Savings Vault.)",
+      "source": "user"
+    }
+  ]
+}

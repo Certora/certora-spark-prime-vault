@@ -1,0 +1,17 @@
+[
+  {
+    "title": "cancellation_request_keeps_deposit_owner",
+    "sort": "safety_property",
+    "description": "For every caller, including `OPERATOR_ROLE` and an operator that owns the request, the cancellation entry created by `requestDepositCancellation(id, s)` has the owner of deposit request `id`."
+  },
+  {
+    "title": "cancellation_processing_makes_progress",
+    "sort": "safety_property",
+    "description": "`processPendingDepositCancellations(m, n)` by `OPERATOR_ROLE` does not revert, and raises `processedDepositCancellationCount` or lowers the head entry's unfilled shares, when: `m ≥ 1`; `n ≥ 1`; a pending entry exists; `savings.maxRedeem(vault) ≥ 1`; `drip()` does not revert. This holds paused or not, for every `chi` including zero, and when the asset transfer to the head owner reverts."
+  },
+  {
+    "title": "registered_owner_can_always_cancel_own_deposit",
+    "sort": "safety_property",
+    "description": "`requestDepositCancellation(id, s)` does not revert when: the caller owns pending deposit request `id`; the caller is `REGISTERED`; the request has `u > 0` unfilled savings shares; and `s == u`, or `minDepositCancellation ≤ s < u`; queue length and pending sums do not overflow. This holds paused or not, and for every `chi` including zero."
+  }
+]

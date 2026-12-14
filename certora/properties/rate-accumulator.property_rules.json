@@ -1,0 +1,2440 @@
+{
+  "ap_initialization_yields_zero_rate": {
+    "id": "ap_initialization_yields_zero_rate",
+    "description": "After initialization the accumulator, rate and both rate bounds equal RAY. The rate and its bounds always stay within [RAY, MAX_VSR]. setVSRBounds needs DEFAULT_ADMIN_ROLE and RAY <= min <= max <= MAX_VSR, and changes nothing but the bounds.",
+    "rules": [
+      "initializeSetsZeroYieldRate",
+      "vsrAndBoundsSane",
+      "setVSRBoundsRequirements",
+      "setVSRBoundsChangesOnlyBounds"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "After initialization the accumulator, rate and both rate bounds equal RAY.",
+        "rules": [
+          "initializeSetsZeroYieldRate"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "The rate and its bounds always stay within [RAY, MAX_VSR].",
+        "rules": [
+          "vsrAndBoundsSane"
+        ]
+      },
+      {
+        "number": 3,
+        "text": "setVSRBounds needs DEFAULT_ADMIN_ROLE and RAY <= min <= max <= MAX_VSR",
+        "rules": [
+          "setVSRBoundsRequirements"
+        ]
+      },
+      {
+        "number": 4,
+        "text": "and changes nothing but the bounds.",
+        "rules": [
+          "setVSRBoundsRequirements",
+          "setVSRBoundsChangesOnlyBounds"
+        ]
+      }
+    ],
+    "rule_status": {
+      "initializeSetsZeroYieldRate": "verified",
+      "vsrAndBoundsSane": "verified",
+      "setVSRBoundsRequirements": "verified",
+      "setVSRBoundsChangesOnlyBounds": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/b97e99d87d754393a2808ebd0dbb4b4a",
+        "iteration": 1,
+        "rules": {
+          "initializeSetsZeroYieldRate": {
+            "VERIFIED": 1
+          },
+          "setVSRBoundsRequirements": {
+            "VERIFIED": 1
+          },
+          "setVSRBoundsChangesOnlyBounds": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/2c315aeadac94cb6a7c82a2bffdaca9c",
+        "iteration": 1,
+        "rules": {
+          "vsrAndBoundsSane": {
+            "VERIFIED": 32
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/5360e291cac349ab98fd5db9dfb7bc12",
+        "iteration": 2,
+        "rules": {
+          "initializeSetsZeroYieldRate": {
+            "VERIFIED": 1
+          },
+          "setVSRBoundsRequirements": {
+            "VERIFIED": 1
+          },
+          "setVSRBoundsChangesOnlyBounds": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/3273a49da61d479189949a3129956db8",
+        "iteration": 2,
+        "rules": {
+          "vsrAndBoundsSane": {
+            "VERIFIED": 32
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/0ef685bb7c6143a3a3ae120d1005cb36",
+        "iteration": 3,
+        "rules": {
+          "initializeSetsZeroYieldRate": {
+            "VERIFIED": 1
+          },
+          "setVSRBoundsRequirements": {
+            "VERIFIED": 1
+          },
+          "setVSRBoundsChangesOnlyBounds": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a2791fd985b54a65aa65518b6907e4cc",
+        "iteration": 3,
+        "rules": {
+          "vsrAndBoundsSane": {
+            "VERIFIED": 32,
+            "SANITY_FAILED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a1bbaeb30fb44880933eeb97b26a449d",
+        "iteration": 4,
+        "rules": {
+          "initializeSetsZeroYieldRate": {
+            "VERIFIED": 1
+          },
+          "setVSRBoundsRequirements": {
+            "VERIFIED": 1
+          },
+          "setVSRBoundsChangesOnlyBounds": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/e8dd46322109471981caf7acfacff701",
+        "iteration": 4,
+        "rules": {
+          "vsrAndBoundsSane": {
+            "VERIFIED": 32
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8",
+        "iteration": 5,
+        "rules": {
+          "initializeSetsZeroYieldRate": {
+            "VERIFIED": 1
+          },
+          "setVSRBoundsRequirements": {
+            "VERIFIED": 1
+          },
+          "setVSRBoundsChangesOnlyBounds": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e",
+        "iteration": 5,
+        "rules": {
+          "vsrAndBoundsSane": {
+            "VERIFIED": 32
+          }
+        }
+      }
+    ],
+    "final_status": "verified",
+    "unit_status": "ACCEPTED"
+  },
+  "ap_accumulator_changes_only_by_accrual_or_impair": {
+    "id": "ap_accumulator_changes_only_by_accrual_or_impair",
+    "description": "chi and rho are written only by the drip step (to nowChi() and block.timestamp) or by impair; vsr only by setVSR. Accrual never lowers chi, rho never decreases and is never in the future, the uint192 cast is lossless, and within a block only impair moves nowChi().",
+    "rules": [
+      "chiRhoVsrWriters",
+      "chiImpairOnlyLowers",
+      "accrualNeverLowersChi",
+      "impairDripStepNeverLowersChi",
+      "rhoMonotoneNotInFuture",
+      "accrualCastIsLossless",
+      "sameBlockNowChiOnlyImpair"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "chi and rho are written only by the drip step (to nowChi() and block.timestamp) or by impair; vsr only by setVSR.",
+        "rules": [
+          "chiRhoVsrWriters",
+          "chiImpairOnlyLowers"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "Accrual never lowers chi,",
+        "rules": [
+          "accrualNeverLowersChi",
+          "impairDripStepNeverLowersChi"
+        ]
+      },
+      {
+        "number": 3,
+        "text": "rho never decreases and is never in the future,",
+        "rules": [
+          "rhoMonotoneNotInFuture"
+        ]
+      },
+      {
+        "number": 4,
+        "text": "the uint192 cast is lossless,",
+        "rules": [
+          "accrualCastIsLossless"
+        ]
+      },
+      {
+        "number": 5,
+        "text": "and within a block only impair moves nowChi().",
+        "rules": [
+          "sameBlockNowChiOnlyImpair"
+        ]
+      }
+    ],
+    "rule_status": {
+      "chiRhoVsrWriters": "verified",
+      "chiImpairOnlyLowers": "verified",
+      "accrualNeverLowersChi": "verified",
+      "impairDripStepNeverLowersChi": "verified",
+      "rhoMonotoneNotInFuture": "verified",
+      "accrualCastIsLossless": "verified",
+      "sameBlockNowChiOnlyImpair": "verified"
+    },
+    "required_invariants": {
+      "accrualNeverLowersChi": [
+        "rate_param.spec:vsrAndBoundsSane"
+      ],
+      "impairDripStepNeverLowersChi": [
+        "rate_param.spec:vsrAndBoundsSane"
+      ],
+      "accrualCastIsLossless": [
+        "rate_param.spec:vsrAndBoundsSane"
+      ]
+    },
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/b97e99d87d754393a2808ebd0dbb4b4a",
+        "iteration": 1,
+        "rules": {
+          "chiRhoVsrWriters": {
+            "VERIFIED": 103
+          },
+          "sameBlockNowChiOnlyImpair": {
+            "VERIFIED": 103
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/2c315aeadac94cb6a7c82a2bffdaca9c",
+        "iteration": 1,
+        "rules": {
+          "chiImpairOnlyLowers": {
+            "VERIFIED": 1
+          },
+          "accrualNeverLowersChi": {
+            "VERIFIED": 103
+          },
+          "impairDripStepNeverLowersChi": {
+            "VERIFIED": 1
+          },
+          "rhoMonotoneNotInFuture": {
+            "VERIFIED": 104
+          },
+          "accrualCastIsLossless": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/5360e291cac349ab98fd5db9dfb7bc12",
+        "iteration": 2,
+        "rules": {
+          "chiRhoVsrWriters": {
+            "VERIFIED": 103
+          },
+          "sameBlockNowChiOnlyImpair": {
+            "VERIFIED": 103
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/3273a49da61d479189949a3129956db8",
+        "iteration": 2,
+        "rules": {
+          "chiImpairOnlyLowers": {
+            "VERIFIED": 1
+          },
+          "accrualNeverLowersChi": {
+            "VERIFIED": 103
+          },
+          "impairDripStepNeverLowersChi": {
+            "VERIFIED": 1
+          },
+          "rhoMonotoneNotInFuture": {
+            "VERIFIED": 104
+          },
+          "accrualCastIsLossless": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/0ef685bb7c6143a3a3ae120d1005cb36",
+        "iteration": 3,
+        "rules": {
+          "chiRhoVsrWriters": {
+            "VERIFIED": 103
+          },
+          "sameBlockNowChiOnlyImpair": {
+            "VERIFIED": 103
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a2791fd985b54a65aa65518b6907e4cc",
+        "iteration": 3,
+        "rules": {
+          "chiImpairOnlyLowers": {
+            "VERIFIED": 1
+          },
+          "accrualNeverLowersChi": {
+            "VERIFIED": 103
+          },
+          "impairDripStepNeverLowersChi": {
+            "VERIFIED": 1
+          },
+          "rhoMonotoneNotInFuture": {
+            "VERIFIED": 104
+          },
+          "accrualCastIsLossless": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a1bbaeb30fb44880933eeb97b26a449d",
+        "iteration": 4,
+        "rules": {
+          "chiRhoVsrWriters": {
+            "VERIFIED": 103
+          },
+          "sameBlockNowChiOnlyImpair": {
+            "VERIFIED": 103
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/e8dd46322109471981caf7acfacff701",
+        "iteration": 4,
+        "rules": {
+          "chiImpairOnlyLowers": {
+            "VERIFIED": 1
+          },
+          "accrualNeverLowersChi": {
+            "VERIFIED": 103
+          },
+          "impairDripStepNeverLowersChi": {
+            "VERIFIED": 1
+          },
+          "rhoMonotoneNotInFuture": {
+            "VERIFIED": 104
+          },
+          "accrualCastIsLossless": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8",
+        "iteration": 5,
+        "rules": {
+          "chiRhoVsrWriters": {
+            "VERIFIED": 103
+          },
+          "sameBlockNowChiOnlyImpair": {
+            "VERIFIED": 103
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e",
+        "iteration": 5,
+        "rules": {
+          "chiImpairOnlyLowers": {
+            "VERIFIED": 1
+          },
+          "accrualNeverLowersChi": {
+            "VERIFIED": 103
+          },
+          "impairDripStepNeverLowersChi": {
+            "VERIFIED": 1
+          },
+          "rhoMonotoneNotInFuture": {
+            "VERIFIED": 104
+          },
+          "accrualCastIsLossless": {
+            "VERIFIED": 1
+          }
+        }
+      }
+    ],
+    "final_status": "verified",
+    "unit_status": "ACCEPTED"
+  },
+  "ap_accrual_compounds_with_time_and_rate": {
+    "id": "ap_accrual_compounds_with_time_and_rate",
+    "description": "Accrual is a function of chi, vsr and elapsed time only. One second accrues exactly chi * vsr / RAY. nowChi() is non-decreasing in time and in the rate.",
+    "rules": [
+      "accrualIsFunctionOfChiVsrElapsed",
+      "rpowExponentZero",
+      "oneSecondAccrual",
+      "rpowExponentOne",
+      "nowChiMonotoneInTime",
+      "nowChiMonotoneInRate"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "Accrual is a function of chi, vsr and elapsed time only.",
+        "rules": [
+          "accrualIsFunctionOfChiVsrElapsed",
+          "rpowExponentZero"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "One second accrues exactly chi * vsr / RAY.",
+        "rules": [
+          "oneSecondAccrual",
+          "rpowExponentOne"
+        ]
+      },
+      {
+        "number": 3,
+        "text": "nowChi() is non-decreasing in time and in the rate.",
+        "rules": [
+          "nowChiMonotoneInTime",
+          "nowChiMonotoneInRate"
+        ]
+      }
+    ],
+    "rule_status": {
+      "accrualIsFunctionOfChiVsrElapsed": "verified",
+      "rpowExponentZero": "verified",
+      "oneSecondAccrual": "verified",
+      "rpowExponentOne": "verified",
+      "nowChiMonotoneInTime": "verified",
+      "nowChiMonotoneInRate": "verified"
+    },
+    "required_invariants": {
+      "nowChiMonotoneInTime": [
+        "rate_param.spec:vsrAndBoundsSane"
+      ],
+      "nowChiMonotoneInRate": [
+        "rate_param.spec:vsrAndBoundsSane"
+      ]
+    },
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/b97e99d87d754393a2808ebd0dbb4b4a",
+        "iteration": 1,
+        "rules": {
+          "accrualIsFunctionOfChiVsrElapsed": {
+            "VERIFIED": 1
+          },
+          "nowChiMonotoneInTime": {
+            "VERIFIED": 1
+          },
+          "nowChiMonotoneInRate": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/23b99144bd734c2a9ef9fbc68f692632",
+        "iteration": 1,
+        "rules": {
+          "rpowExponentZero": {
+            "VERIFIED": 1
+          },
+          "oneSecondAccrual": {
+            "VERIFIED": 1
+          },
+          "rpowExponentOne": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/5360e291cac349ab98fd5db9dfb7bc12",
+        "iteration": 2,
+        "rules": {
+          "accrualIsFunctionOfChiVsrElapsed": {
+            "VERIFIED": 1
+          },
+          "nowChiMonotoneInTime": {
+            "VERIFIED": 1
+          },
+          "nowChiMonotoneInRate": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/4b75ab557c494c7693df2710f286618a",
+        "iteration": 2,
+        "rules": {
+          "rpowExponentZero": {
+            "VERIFIED": 1
+          },
+          "oneSecondAccrual": {
+            "VERIFIED": 1
+          },
+          "rpowExponentOne": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/0ef685bb7c6143a3a3ae120d1005cb36",
+        "iteration": 3,
+        "rules": {
+          "accrualIsFunctionOfChiVsrElapsed": {
+            "VERIFIED": 1
+          },
+          "nowChiMonotoneInTime": {
+            "VERIFIED": 1
+          },
+          "nowChiMonotoneInRate": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/c03cabff44e24e6c952bce7cf3e4f524",
+        "iteration": 3,
+        "rules": {
+          "rpowExponentZero": {
+            "VERIFIED": 1
+          },
+          "oneSecondAccrual": {
+            "VERIFIED": 1
+          },
+          "rpowExponentOne": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a1bbaeb30fb44880933eeb97b26a449d",
+        "iteration": 4,
+        "rules": {
+          "accrualIsFunctionOfChiVsrElapsed": {
+            "VERIFIED": 1
+          },
+          "nowChiMonotoneInTime": {
+            "VERIFIED": 1
+          },
+          "nowChiMonotoneInRate": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/8dc08092f1ca491cb4446d334748d805",
+        "iteration": 4,
+        "rules": {
+          "rpowExponentZero": {
+            "VERIFIED": 1
+          },
+          "oneSecondAccrual": {
+            "VERIFIED": 1
+          },
+          "rpowExponentOne": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8",
+        "iteration": 5,
+        "rules": {
+          "accrualIsFunctionOfChiVsrElapsed": {
+            "VERIFIED": 1
+          },
+          "nowChiMonotoneInTime": {
+            "VERIFIED": 1
+          },
+          "nowChiMonotoneInRate": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/e58eec26b45d491f9cc3640709bc46a0",
+        "iteration": 5,
+        "rules": {
+          "rpowExponentZero": {
+            "VERIFIED": 1
+          },
+          "oneSecondAccrual": {
+            "VERIFIED": 1
+          },
+          "rpowExponentOne": {
+            "VERIFIED": 1
+          }
+        }
+      }
+    ],
+    "final_status": "verified",
+    "unit_status": "ACCEPTED"
+  },
+  "ap_drip_stores_projection_and_is_idempotent": {
+    "id": "ap_drip_stores_projection_and_is_idempotent",
+    "description": "drip (external and inside every accruing function) stores exactly nowChi() and sets rho to now. A second drip in the same block changes nothing, and drip commutes with setVSR within a block.",
+    "rules": [
+      "dripStoresNowChi",
+      "innerDripStoresNowChi",
+      "dripTwiceInSameBlock",
+      "dripNoopWhenRhoIsNow",
+      "dripSetVSRCommute"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "drip (external and inside every accruing function) stores exactly nowChi() and sets rho to now.",
+        "rules": [
+          "dripStoresNowChi",
+          "innerDripStoresNowChi"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "A second drip in the same block changes nothing,",
+        "rules": [
+          "dripTwiceInSameBlock",
+          "dripNoopWhenRhoIsNow"
+        ]
+      },
+      {
+        "number": 3,
+        "text": "and drip commutes with setVSR within a block.",
+        "rules": [
+          "dripSetVSRCommute"
+        ]
+      }
+    ],
+    "rule_status": {
+      "dripStoresNowChi": "verified",
+      "innerDripStoresNowChi": "verified",
+      "dripTwiceInSameBlock": "verified",
+      "dripNoopWhenRhoIsNow": "verified",
+      "dripSetVSRCommute": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/2c315aeadac94cb6a7c82a2bffdaca9c",
+        "iteration": 1,
+        "rules": {
+          "dripStoresNowChi": {
+            "VERIFIED": 1
+          },
+          "dripTwiceInSameBlock": {
+            "VERIFIED": 1
+          },
+          "dripNoopWhenRhoIsNow": {
+            "VERIFIED": 1
+          },
+          "dripSetVSRCommute": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/b97e99d87d754393a2808ebd0dbb4b4a",
+        "iteration": 1,
+        "rules": {
+          "innerDripStoresNowChi": {
+            "VERIFIED": 7
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/3273a49da61d479189949a3129956db8",
+        "iteration": 2,
+        "rules": {
+          "dripStoresNowChi": {
+            "VERIFIED": 1
+          },
+          "dripTwiceInSameBlock": {
+            "VERIFIED": 1
+          },
+          "dripNoopWhenRhoIsNow": {
+            "VERIFIED": 1
+          },
+          "dripSetVSRCommute": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/5360e291cac349ab98fd5db9dfb7bc12",
+        "iteration": 2,
+        "rules": {
+          "innerDripStoresNowChi": {
+            "VERIFIED": 7
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a2791fd985b54a65aa65518b6907e4cc",
+        "iteration": 3,
+        "rules": {
+          "dripStoresNowChi": {
+            "VERIFIED": 1
+          },
+          "dripTwiceInSameBlock": {
+            "VERIFIED": 1
+          },
+          "dripNoopWhenRhoIsNow": {
+            "VERIFIED": 1
+          },
+          "dripSetVSRCommute": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/0ef685bb7c6143a3a3ae120d1005cb36",
+        "iteration": 3,
+        "rules": {
+          "innerDripStoresNowChi": {
+            "VERIFIED": 6,
+            "SANITY_FAILED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/e8dd46322109471981caf7acfacff701",
+        "iteration": 4,
+        "rules": {
+          "dripStoresNowChi": {
+            "VERIFIED": 1
+          },
+          "dripTwiceInSameBlock": {
+            "VERIFIED": 1
+          },
+          "dripNoopWhenRhoIsNow": {
+            "VERIFIED": 1
+          },
+          "dripSetVSRCommute": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a1bbaeb30fb44880933eeb97b26a449d",
+        "iteration": 4,
+        "rules": {
+          "innerDripStoresNowChi": {
+            "VERIFIED": 7
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e",
+        "iteration": 5,
+        "rules": {
+          "dripStoresNowChi": {
+            "VERIFIED": 1
+          },
+          "dripTwiceInSameBlock": {
+            "VERIFIED": 1
+          },
+          "dripNoopWhenRhoIsNow": {
+            "VERIFIED": 1
+          },
+          "dripSetVSRCommute": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8",
+        "iteration": 5,
+        "rules": {
+          "innerDripStoresNowChi": {
+            "VERIFIED": 7
+          }
+        }
+      }
+    ],
+    "final_status": "verified",
+    "unit_status": "ACCEPTED"
+  },
+  "ap_rate_change_gated_and_not_retroactive": {
+    "id": "ap_rate_change_gated_and_not_retroactive",
+    "description": "setVSR succeeds only for OPERATOR_ROLE within the live bounds, first accrues at the old rate (never back-dated), and changes only chi, rho and vsr.",
+    "rules": [
+      "setVSRRequiresRoleAndBounds",
+      "setVSRNotRetroactive",
+      "setVSRChangesOnlyRateState"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "setVSR succeeds only for OPERATOR_ROLE within the live bounds,",
+        "rules": [
+          "setVSRRequiresRoleAndBounds"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "first accrues at the old rate (never back-dated),",
+        "rules": [
+          "setVSRNotRetroactive"
+        ]
+      },
+      {
+        "number": 3,
+        "text": "and changes only chi, rho and vsr.",
+        "rules": [
+          "setVSRChangesOnlyRateState"
+        ]
+      }
+    ],
+    "rule_status": {
+      "setVSRRequiresRoleAndBounds": "verified",
+      "setVSRNotRetroactive": "verified",
+      "setVSRChangesOnlyRateState": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/2c315aeadac94cb6a7c82a2bffdaca9c",
+        "iteration": 1,
+        "rules": {
+          "setVSRRequiresRoleAndBounds": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/b97e99d87d754393a2808ebd0dbb4b4a",
+        "iteration": 1,
+        "rules": {
+          "setVSRNotRetroactive": {
+            "VERIFIED": 1
+          },
+          "setVSRChangesOnlyRateState": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/3273a49da61d479189949a3129956db8",
+        "iteration": 2,
+        "rules": {
+          "setVSRRequiresRoleAndBounds": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/5360e291cac349ab98fd5db9dfb7bc12",
+        "iteration": 2,
+        "rules": {
+          "setVSRNotRetroactive": {
+            "VERIFIED": 1
+          },
+          "setVSRChangesOnlyRateState": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a2791fd985b54a65aa65518b6907e4cc",
+        "iteration": 3,
+        "rules": {
+          "setVSRRequiresRoleAndBounds": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/0ef685bb7c6143a3a3ae120d1005cb36",
+        "iteration": 3,
+        "rules": {
+          "setVSRNotRetroactive": {
+            "VERIFIED": 1
+          },
+          "setVSRChangesOnlyRateState": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/e8dd46322109471981caf7acfacff701",
+        "iteration": 4,
+        "rules": {
+          "setVSRRequiresRoleAndBounds": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a1bbaeb30fb44880933eeb97b26a449d",
+        "iteration": 4,
+        "rules": {
+          "setVSRNotRetroactive": {
+            "VERIFIED": 1
+          },
+          "setVSRChangesOnlyRateState": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e",
+        "iteration": 5,
+        "rules": {
+          "setVSRRequiresRoleAndBounds": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8",
+        "iteration": 5,
+        "rules": {
+          "setVSRNotRetroactive": {
+            "VERIFIED": 1
+          },
+          "setVSRChangesOnlyRateState": {
+            "VERIFIED": 1
+          }
+        }
+      }
+    ],
+    "final_status": "verified",
+    "unit_status": "ACCEPTED"
+  },
+  "ap_impair_gated_yet_possible": {
+    "id": "ap_impair_gated_yet_possible",
+    "description": "impair reverts unless LOSS_MANAGER_ROLE, paused, 0 < amount <= totalAssets() and totalSupply > 0. When those hold (and drip does not revert) impair succeeds; setVSR likewise succeeds for an operator within bounds, paused or not, also at chi == 0.",
+    "rules": [
+      "impairAccessAndPreconditions",
+      "impairRemainsPossible",
+      "setVSRRemainsPossible"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "impair reverts unless LOSS_MANAGER_ROLE, paused, 0 < amount <= totalAssets() and totalSupply > 0.",
+        "rules": [
+          "impairAccessAndPreconditions"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "When those hold (and drip does not revert) impair succeeds;",
+        "rules": [
+          "impairRemainsPossible"
+        ]
+      },
+      {
+        "number": 3,
+        "text": "setVSR likewise succeeds for an operator within bounds, paused or not, also at chi == 0.",
+        "rules": [
+          "setVSRRemainsPossible"
+        ]
+      }
+    ],
+    "rule_status": {
+      "impairAccessAndPreconditions": "verified",
+      "impairRemainsPossible": "verified",
+      "setVSRRemainsPossible": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/2c315aeadac94cb6a7c82a2bffdaca9c",
+        "iteration": 1,
+        "rules": {
+          "impairAccessAndPreconditions": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/b97e99d87d754393a2808ebd0dbb4b4a",
+        "iteration": 1,
+        "rules": {
+          "impairRemainsPossible": {
+            "VERIFIED": 1
+          },
+          "setVSRRemainsPossible": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/3273a49da61d479189949a3129956db8",
+        "iteration": 2,
+        "rules": {
+          "impairAccessAndPreconditions": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/5360e291cac349ab98fd5db9dfb7bc12",
+        "iteration": 2,
+        "rules": {
+          "impairRemainsPossible": {
+            "VERIFIED": 1
+          },
+          "setVSRRemainsPossible": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a2791fd985b54a65aa65518b6907e4cc",
+        "iteration": 3,
+        "rules": {
+          "impairAccessAndPreconditions": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/0ef685bb7c6143a3a3ae120d1005cb36",
+        "iteration": 3,
+        "rules": {
+          "impairRemainsPossible": {
+            "VERIFIED": 1
+          },
+          "setVSRRemainsPossible": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/e8dd46322109471981caf7acfacff701",
+        "iteration": 4,
+        "rules": {
+          "impairAccessAndPreconditions": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a1bbaeb30fb44880933eeb97b26a449d",
+        "iteration": 4,
+        "rules": {
+          "impairRemainsPossible": {
+            "VERIFIED": 1
+          },
+          "setVSRRemainsPossible": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e",
+        "iteration": 5,
+        "rules": {
+          "impairAccessAndPreconditions": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8",
+        "iteration": 5,
+        "rules": {
+          "impairRemainsPossible": {
+            "VERIFIED": 1
+          },
+          "setVSRRemainsPossible": {
+            "VERIFIED": 1
+          }
+        }
+      }
+    ],
+    "final_status": "verified",
+    "unit_status": "ACCEPTED"
+  },
+  "ap_impair_changes_only_chi": {
+    "id": "ap_impair_changes_only_chi",
+    "description": "impair writes only chi and rho: balances, supply, queues, pending sums, claimables, configuration, roles and token balances are unchanged. Later accrual starts from the new chi at the impairment time.",
+    "rules": [
+      "impairChangesOnlyChi",
+      "impairResetsAccrualBase"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "impair writes only chi and rho: balances, supply, queues, pending sums, claimables, configuration, roles and token balances are unchanged.",
+        "rules": [
+          "impairChangesOnlyChi"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "Later accrual starts from the new chi at the impairment time.",
+        "rules": [
+          "impairResetsAccrualBase"
+        ]
+      }
+    ],
+    "rule_status": {
+      "impairChangesOnlyChi": "verified",
+      "impairResetsAccrualBase": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/b97e99d87d754393a2808ebd0dbb4b4a",
+        "iteration": 1,
+        "rules": {
+          "impairChangesOnlyChi": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/2c315aeadac94cb6a7c82a2bffdaca9c",
+        "iteration": 1,
+        "rules": {
+          "impairResetsAccrualBase": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/5360e291cac349ab98fd5db9dfb7bc12",
+        "iteration": 2,
+        "rules": {
+          "impairChangesOnlyChi": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/3273a49da61d479189949a3129956db8",
+        "iteration": 2,
+        "rules": {
+          "impairResetsAccrualBase": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/0ef685bb7c6143a3a3ae120d1005cb36",
+        "iteration": 3,
+        "rules": {
+          "impairChangesOnlyChi": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a2791fd985b54a65aa65518b6907e4cc",
+        "iteration": 3,
+        "rules": {
+          "impairResetsAccrualBase": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a1bbaeb30fb44880933eeb97b26a449d",
+        "iteration": 4,
+        "rules": {
+          "impairChangesOnlyChi": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/e8dd46322109471981caf7acfacff701",
+        "iteration": 4,
+        "rules": {
+          "impairResetsAccrualBase": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8",
+        "iteration": 5,
+        "rules": {
+          "impairChangesOnlyChi": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e",
+        "iteration": 5,
+        "rules": {
+          "impairResetsAccrualBase": {
+            "VERIFIED": 1
+          }
+        }
+      }
+    ],
+    "final_status": "verified",
+    "unit_status": "ACCEPTED"
+  },
+  "ap_impair_write_down_bounded_and_pro_rata": {
+    "id": "ap_impair_write_down_bounded_and_pro_rata",
+    "description": "impair never raises chi. After impair(a), totalAssets() is at most TA0 - a and at least TA0 - a - ceil(totalSupply / RAY); two successive impairs write down at least a1 + a2 with at most twice that slack. Every holder, the redeem escrow included, bears the same proportional loss.",
+    "rules": [
+      "impairNeverRaisesChi",
+      "impairWriteDownAtLeastAmount",
+      "impairWriteDownBoundedCeil",
+      "splitImpairment",
+      "splitImpairmentBoundedCeil",
+      "impairProRata"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "impair never raises chi.",
+        "rules": [
+          "impairNeverRaisesChi"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "After impair(a), totalAssets() is at most TA0 - a and at least TA0 - a - ceil(totalSupply / RAY);",
+        "rules": [
+          "impairWriteDownAtLeastAmount",
+          "impairWriteDownBoundedCeil"
+        ]
+      },
+      {
+        "number": 3,
+        "text": "two successive impairs write down at least a1 + a2 with at most twice that slack.",
+        "rules": [
+          "splitImpairment",
+          "splitImpairmentBoundedCeil"
+        ]
+      },
+      {
+        "number": 4,
+        "text": "Every holder, the redeem escrow included, bears the same proportional loss.",
+        "rules": [
+          "impairProRata"
+        ]
+      }
+    ],
+    "rule_status": {
+      "impairNeverRaisesChi": "verified",
+      "impairWriteDownAtLeastAmount": "verified",
+      "impairWriteDownBoundedCeil": "verified",
+      "splitImpairment": "verified",
+      "splitImpairmentBoundedCeil": "verified",
+      "impairProRata": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/fedb1ed36b92417a83ca92c2f5b4ad31",
+        "iteration": 1,
+        "rules": {
+          "impairNeverRaisesChi": {
+            "VERIFIED": 1
+          },
+          "impairWriteDownAtLeastAmount": {
+            "VERIFIED": 1
+          },
+          "impairWriteDownBoundedCeil": {
+            "VERIFIED": 1
+          },
+          "splitImpairment": {
+            "VERIFIED": 1
+          },
+          "splitImpairmentBoundedCeil": {
+            "VERIFIED": 1
+          },
+          "impairProRata": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/d880f30cd616400ba37ed177c79dbc8e",
+        "iteration": 2,
+        "rules": {
+          "impairNeverRaisesChi": {
+            "VERIFIED": 1
+          },
+          "impairWriteDownAtLeastAmount": {
+            "VERIFIED": 1
+          },
+          "impairWriteDownBoundedCeil": {
+            "VERIFIED": 1
+          },
+          "splitImpairment": {
+            "VERIFIED": 1
+          },
+          "splitImpairmentBoundedCeil": {
+            "VERIFIED": 1
+          },
+          "impairProRata": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/e0f1f6c615cc42168b940e2fa6f67cf1",
+        "iteration": 3,
+        "rules": {
+          "impairNeverRaisesChi": {
+            "VERIFIED": 1
+          },
+          "impairWriteDownAtLeastAmount": {
+            "VERIFIED": 1
+          },
+          "impairWriteDownBoundedCeil": {
+            "VERIFIED": 1
+          },
+          "splitImpairment": {
+            "VERIFIED": 1
+          },
+          "splitImpairmentBoundedCeil": {
+            "VERIFIED": 1
+          },
+          "impairProRata": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/0495005dd9454ab8a07be3b85c1df4e2",
+        "iteration": 4,
+        "rules": {
+          "impairNeverRaisesChi": {
+            "VERIFIED": 1
+          },
+          "impairWriteDownAtLeastAmount": {
+            "VERIFIED": 1
+          },
+          "impairWriteDownBoundedCeil": {
+            "VERIFIED": 1
+          },
+          "splitImpairment": {
+            "VERIFIED": 1
+          },
+          "splitImpairmentBoundedCeil": {
+            "VERIFIED": 1
+          },
+          "impairProRata": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf",
+        "iteration": 5,
+        "rules": {
+          "impairNeverRaisesChi": {
+            "VERIFIED": 1
+          },
+          "impairWriteDownAtLeastAmount": {
+            "VERIFIED": 1
+          },
+          "impairWriteDownBoundedCeil": {
+            "VERIFIED": 1
+          },
+          "splitImpairment": {
+            "VERIFIED": 1
+          },
+          "splitImpairmentBoundedCeil": {
+            "VERIFIED": 1
+          },
+          "impairProRata": {
+            "VERIFIED": 1
+          }
+        }
+      }
+    ],
+    "final_status": "verified",
+    "unit_status": "ACCEPTED"
+  },
+  "ap_full_impairment_zeroes_value_keeps_exits_open": {
+    "id": "ap_full_impairment_zeroes_value_keeps_exits_open",
+    "description": "impair(totalAssets()) sets chi to 0; at chi == 0 every asset view is 0, convertToShares reverts and drip/setVSR keep chi at 0. claim, transfer, transferFrom and requestDepositCancellation never read chi, and every exit that succeeds before a full write-down still succeeds after it.",
+    "rules": [
+      "fullImpairmentZeroesChi",
+      "zeroChiViews",
+      "zeroChiStaysZero",
+      "exitsNeverReadChi",
+      "exitsOpenAfterFullImpairment"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "impair(totalAssets()) sets chi to 0;",
+        "rules": [
+          "fullImpairmentZeroesChi"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "at chi == 0 every asset view is 0, convertToShares reverts",
+        "rules": [
+          "zeroChiViews"
+        ]
+      },
+      {
+        "number": 3,
+        "text": "and drip/setVSR keep chi at 0.",
+        "rules": [
+          "zeroChiStaysZero"
+        ]
+      },
+      {
+        "number": 4,
+        "text": "claim, transfer, transferFrom and requestDepositCancellation never read chi,",
+        "rules": [
+          "exitsNeverReadChi"
+        ]
+      },
+      {
+        "number": 5,
+        "text": "and every exit that succeeds before a full write-down still succeeds after it.",
+        "rules": [
+          "exitsOpenAfterFullImpairment",
+          "exitsNeverReadChi"
+        ],
+        "narrower": "Narrower: the exits checked are claim, transfer, transferFrom, requestDepositCancellation, processPendingDepositCancellations (P-30, threat_model.md:173) and requestRedeem. processPendingRedeems is not covered: it reverts at its first fill step at chi == 0 (convertToShares divides by nowChi), documented in design.md Q-3 (design.md:433), NatSpec 530-532 and TS-11 (threat_model.md:93)."
+      }
+    ],
+    "rule_status": {
+      "fullImpairmentZeroesChi": "verified",
+      "zeroChiViews": "verified",
+      "zeroChiStaysZero": "verified",
+      "exitsNeverReadChi": "verified",
+      "exitsOpenAfterFullImpairment": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/2c315aeadac94cb6a7c82a2bffdaca9c",
+        "iteration": 1,
+        "rules": {
+          "fullImpairmentZeroesChi": {
+            "VERIFIED": 1
+          },
+          "zeroChiViews": {
+            "VERIFIED": 1
+          },
+          "zeroChiStaysZero": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/0323aeca080143768522fb77fb7bfc33",
+        "iteration": 1,
+        "rules": {
+          "exitsNeverReadChi": {
+            "VERIFIED": 4
+          },
+          "exitsOpenAfterFullImpairment": {
+            "VERIFIED": 4
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/3273a49da61d479189949a3129956db8",
+        "iteration": 2,
+        "rules": {
+          "fullImpairmentZeroesChi": {
+            "VERIFIED": 1
+          },
+          "zeroChiViews": {
+            "VERIFIED": 1
+          },
+          "zeroChiStaysZero": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/1cd1e4cce50f4785ad95afb091e2e491",
+        "iteration": 2,
+        "rules": {
+          "exitsNeverReadChi": {
+            "VERIFIED": 4
+          },
+          "exitsOpenAfterFullImpairment": {
+            "VERIFIED": 4
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a2791fd985b54a65aa65518b6907e4cc",
+        "iteration": 3,
+        "rules": {
+          "fullImpairmentZeroesChi": {
+            "VERIFIED": 1
+          },
+          "zeroChiViews": {
+            "VERIFIED": 1
+          },
+          "zeroChiStaysZero": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/c2c4417b503e4ef48a13161395833593",
+        "iteration": 3,
+        "rules": {
+          "exitsNeverReadChi": {
+            "VERIFIED": 4
+          },
+          "exitsOpenAfterFullImpairment": {
+            "VERIFIED": 6
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/e8dd46322109471981caf7acfacff701",
+        "iteration": 4,
+        "rules": {
+          "fullImpairmentZeroesChi": {
+            "VERIFIED": 1
+          },
+          "zeroChiViews": {
+            "VERIFIED": 1
+          },
+          "zeroChiStaysZero": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/5ec9f48ca541441daeaa5e5e90259fb8",
+        "iteration": 4,
+        "rules": {
+          "exitsNeverReadChi": {
+            "VERIFIED": 4
+          },
+          "exitsOpenAfterFullImpairment": {
+            "VERIFIED": 6
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e",
+        "iteration": 5,
+        "rules": {
+          "fullImpairmentZeroesChi": {
+            "VERIFIED": 1
+          },
+          "zeroChiViews": {
+            "VERIFIED": 1
+          },
+          "zeroChiStaysZero": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/e0a3bade065d4929b2bb10dee3cd38a1",
+        "iteration": 5,
+        "rules": {
+          "exitsNeverReadChi": {
+            "VERIFIED": 4
+          },
+          "exitsOpenAfterFullImpairment": {
+            "VERIFIED": 6
+          }
+        }
+      }
+    ],
+    "final_status": "partial",
+    "unit_status": "ACCEPTED"
+  },
+  "ap_queue_fills_priced_at_live_accumulator": {
+    "id": "ap_queue_fills_priced_at_live_accumulator",
+    "description": "Every queue and pricing entry point drips first and prices at the block's nowChi(). An earlier same-block drip or setVSR does not change shares minted, shares burned or assets paid.",
+    "rules": [
+      "queuePricingUsesFreshChi",
+      "earlierDripDoesNotChangeFill",
+      "dripCommutesWithProcessing",
+      "setVSRCommutesWithProcessing"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "Every queue and pricing entry point drips first and prices at the block's nowChi().",
+        "rules": [
+          "queuePricingUsesFreshChi"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "An earlier same-block drip or setVSR does not change shares minted, shares burned or assets paid.",
+        "rules": [
+          "earlierDripDoesNotChangeFill",
+          "dripCommutesWithProcessing",
+          "setVSRCommutesWithProcessing"
+        ]
+      }
+    ],
+    "rule_status": {
+      "queuePricingUsesFreshChi": "verified",
+      "earlierDripDoesNotChangeFill": "verified",
+      "dripCommutesWithProcessing": "verified",
+      "setVSRCommutesWithProcessing": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/0323aeca080143768522fb77fb7bfc33",
+        "iteration": 1,
+        "rules": {
+          "queuePricingUsesFreshChi": {
+            "VERIFIED": 7
+          },
+          "earlierDripDoesNotChangeFill": {
+            "VERIFIED": 5
+          },
+          "dripCommutesWithProcessing": {
+            "VERIFIED": 3
+          },
+          "setVSRCommutesWithProcessing": {
+            "VERIFIED": 3
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/1cd1e4cce50f4785ad95afb091e2e491",
+        "iteration": 2,
+        "rules": {
+          "queuePricingUsesFreshChi": {
+            "VERIFIED": 7
+          },
+          "earlierDripDoesNotChangeFill": {
+            "VERIFIED": 5
+          },
+          "dripCommutesWithProcessing": {
+            "VERIFIED": 3
+          },
+          "setVSRCommutesWithProcessing": {
+            "VERIFIED": 5
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/c2c4417b503e4ef48a13161395833593",
+        "iteration": 3,
+        "rules": {
+          "queuePricingUsesFreshChi": {
+            "VERIFIED": 6,
+            "SANITY_FAILED": 1
+          },
+          "earlierDripDoesNotChangeFill": {
+            "VERIFIED": 4,
+            "SANITY_FAILED": 1
+          },
+          "dripCommutesWithProcessing": {
+            "VERIFIED": 3
+          },
+          "setVSRCommutesWithProcessing": {
+            "VERIFIED": 4,
+            "SANITY_FAILED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/5ec9f48ca541441daeaa5e5e90259fb8",
+        "iteration": 4,
+        "rules": {
+          "queuePricingUsesFreshChi": {
+            "VERIFIED": 7
+          },
+          "earlierDripDoesNotChangeFill": {
+            "VERIFIED": 5
+          },
+          "dripCommutesWithProcessing": {
+            "VERIFIED": 3
+          },
+          "setVSRCommutesWithProcessing": {
+            "VERIFIED": 5
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/e0a3bade065d4929b2bb10dee3cd38a1",
+        "iteration": 5,
+        "rules": {
+          "queuePricingUsesFreshChi": {
+            "VERIFIED": 7
+          },
+          "earlierDripDoesNotChangeFill": {
+            "VERIFIED": 5
+          },
+          "dripCommutesWithProcessing": {
+            "VERIFIED": 3
+          },
+          "setVSRCommutesWithProcessing": {
+            "VERIFIED": 5
+          }
+        }
+      }
+    ],
+    "final_status": "verified",
+    "unit_status": "ACCEPTED"
+  },
+  "ap_conversions_round_down_and_monotone": {
+    "id": "ap_conversions_round_down_and_monotone",
+    "description": "convertToAssets and convertToShares round down by less than one unit, are monotone in their input, and round trips never return more than the input.",
+    "rules": [
+      "convertToAssetsRoundsDown",
+      "convertToSharesRoundsDown",
+      "convertToAssetsMonotone",
+      "convertToSharesMonotone",
+      "assetsSharesAssetsRoundTrip",
+      "sharesAssetsSharesRoundTrip"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "convertToAssets and convertToShares round down by less than one unit,",
+        "rules": [
+          "convertToAssetsRoundsDown",
+          "convertToSharesRoundsDown"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "are monotone in their input,",
+        "rules": [
+          "convertToAssetsMonotone",
+          "convertToSharesMonotone"
+        ]
+      },
+      {
+        "number": 3,
+        "text": "and round trips never return more than the input.",
+        "rules": [
+          "assetsSharesAssetsRoundTrip",
+          "sharesAssetsSharesRoundTrip"
+        ]
+      }
+    ],
+    "rule_status": {
+      "convertToAssetsRoundsDown": "verified",
+      "convertToSharesRoundsDown": "verified",
+      "convertToAssetsMonotone": "verified",
+      "convertToSharesMonotone": "verified",
+      "assetsSharesAssetsRoundTrip": "verified",
+      "sharesAssetsSharesRoundTrip": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/fedb1ed36b92417a83ca92c2f5b4ad31",
+        "iteration": 1,
+        "rules": {
+          "convertToAssetsRoundsDown": {
+            "VERIFIED": 1
+          },
+          "convertToSharesRoundsDown": {
+            "VERIFIED": 1
+          },
+          "convertToAssetsMonotone": {
+            "VERIFIED": 1
+          },
+          "convertToSharesMonotone": {
+            "VERIFIED": 1
+          },
+          "assetsSharesAssetsRoundTrip": {
+            "VERIFIED": 1
+          },
+          "sharesAssetsSharesRoundTrip": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/d880f30cd616400ba37ed177c79dbc8e",
+        "iteration": 2,
+        "rules": {
+          "convertToAssetsRoundsDown": {
+            "VERIFIED": 1
+          },
+          "convertToSharesRoundsDown": {
+            "VERIFIED": 1
+          },
+          "convertToAssetsMonotone": {
+            "VERIFIED": 1
+          },
+          "convertToSharesMonotone": {
+            "VERIFIED": 1
+          },
+          "assetsSharesAssetsRoundTrip": {
+            "VERIFIED": 1
+          },
+          "sharesAssetsSharesRoundTrip": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/e0f1f6c615cc42168b940e2fa6f67cf1",
+        "iteration": 3,
+        "rules": {
+          "convertToAssetsRoundsDown": {
+            "VERIFIED": 1
+          },
+          "convertToSharesRoundsDown": {
+            "VERIFIED": 1
+          },
+          "convertToAssetsMonotone": {
+            "VERIFIED": 1
+          },
+          "convertToSharesMonotone": {
+            "VERIFIED": 1
+          },
+          "assetsSharesAssetsRoundTrip": {
+            "VERIFIED": 1
+          },
+          "sharesAssetsSharesRoundTrip": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/0495005dd9454ab8a07be3b85c1df4e2",
+        "iteration": 4,
+        "rules": {
+          "convertToAssetsRoundsDown": {
+            "VERIFIED": 1
+          },
+          "convertToSharesRoundsDown": {
+            "VERIFIED": 1
+          },
+          "convertToAssetsMonotone": {
+            "VERIFIED": 1
+          },
+          "convertToSharesMonotone": {
+            "VERIFIED": 1
+          },
+          "assetsSharesAssetsRoundTrip": {
+            "VERIFIED": 1
+          },
+          "sharesAssetsSharesRoundTrip": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf",
+        "iteration": 5,
+        "rules": {
+          "convertToAssetsRoundsDown": {
+            "VERIFIED": 1
+          },
+          "convertToSharesRoundsDown": {
+            "VERIFIED": 1
+          },
+          "convertToAssetsMonotone": {
+            "VERIFIED": 1
+          },
+          "convertToSharesMonotone": {
+            "VERIFIED": 1
+          },
+          "assetsSharesAssetsRoundTrip": {
+            "VERIFIED": 1
+          },
+          "sharesAssetsSharesRoundTrip": {
+            "VERIFIED": 1
+          }
+        }
+      }
+    ],
+    "final_status": "verified",
+    "unit_status": "ACCEPTED"
+  },
+  "ap_holder_value_falls_only_by_impair": {
+    "id": "ap_holder_value_falls_only_by_impair",
+    "description": "For an account whose share balance is unchanged, assetsOf never decreases through any method other than impair, nor with the passage of time.",
+    "rules": [
+      "holderValueNeverFallsWithoutImpair",
+      "holderValueNeverFallsOverTime"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "For an account whose share balance is unchanged, assetsOf never decreases through any method other than impair,",
+        "rules": [
+          "holderValueNeverFallsWithoutImpair"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "nor with the passage of time.",
+        "rules": [
+          "holderValueNeverFallsOverTime"
+        ]
+      }
+    ],
+    "rule_status": {
+      "holderValueNeverFallsWithoutImpair": "verified",
+      "holderValueNeverFallsOverTime": "verified"
+    },
+    "required_invariants": {
+      "holderValueNeverFallsOverTime": [
+        "rate_param.spec:vsrAndBoundsSane"
+      ]
+    },
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/b97e99d87d754393a2808ebd0dbb4b4a",
+        "iteration": 1,
+        "rules": {
+          "holderValueNeverFallsWithoutImpair": {
+            "VERIFIED": 103
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/2c315aeadac94cb6a7c82a2bffdaca9c",
+        "iteration": 1,
+        "rules": {
+          "holderValueNeverFallsOverTime": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/5360e291cac349ab98fd5db9dfb7bc12",
+        "iteration": 2,
+        "rules": {
+          "holderValueNeverFallsWithoutImpair": {
+            "VERIFIED": 103
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/3273a49da61d479189949a3129956db8",
+        "iteration": 2,
+        "rules": {
+          "holderValueNeverFallsOverTime": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/0ef685bb7c6143a3a3ae120d1005cb36",
+        "iteration": 3,
+        "rules": {
+          "holderValueNeverFallsWithoutImpair": {
+            "VERIFIED": 103
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a2791fd985b54a65aa65518b6907e4cc",
+        "iteration": 3,
+        "rules": {
+          "holderValueNeverFallsOverTime": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a1bbaeb30fb44880933eeb97b26a449d",
+        "iteration": 4,
+        "rules": {
+          "holderValueNeverFallsWithoutImpair": {
+            "VERIFIED": 103
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/e8dd46322109471981caf7acfacff701",
+        "iteration": 4,
+        "rules": {
+          "holderValueNeverFallsOverTime": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8",
+        "iteration": 5,
+        "rules": {
+          "holderValueNeverFallsWithoutImpair": {
+            "VERIFIED": 103
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e",
+        "iteration": 5,
+        "rules": {
+          "holderValueNeverFallsOverTime": {
+            "VERIFIED": 1
+          }
+        }
+      }
+    ],
+    "final_status": "verified",
+    "unit_status": "ACCEPTED"
+  },
+  "ap_supply_frozen_between_pause_and_impair": {
+    "id": "ap_supply_frozen_between_pause_and_impair",
+    "description": "impair reverts when not paused, and no call that starts and ends paused changes totalSupply, so the write-down applies to the share set that existed at the pause.",
+    "rules": [
+      "impairRevertsWhenNotPaused",
+      "supplyFrozenWhilePaused"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "impair reverts when not paused,",
+        "rules": [
+          "impairRevertsWhenNotPaused"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "and no call that starts and ends paused changes totalSupply, so the write-down applies to the share set that existed at the pause.",
+        "rules": [
+          "supplyFrozenWhilePaused"
+        ]
+      }
+    ],
+    "rule_status": {
+      "impairRevertsWhenNotPaused": "verified",
+      "supplyFrozenWhilePaused": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/2c315aeadac94cb6a7c82a2bffdaca9c",
+        "iteration": 1,
+        "rules": {
+          "impairRevertsWhenNotPaused": {
+            "VERIFIED": 1
+          },
+          "supplyFrozenWhilePaused": {
+            "VERIFIED": 104
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/3273a49da61d479189949a3129956db8",
+        "iteration": 2,
+        "rules": {
+          "impairRevertsWhenNotPaused": {
+            "VERIFIED": 1
+          },
+          "supplyFrozenWhilePaused": {
+            "VERIFIED": 104
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a2791fd985b54a65aa65518b6907e4cc",
+        "iteration": 3,
+        "rules": {
+          "impairRevertsWhenNotPaused": {
+            "VERIFIED": 1
+          },
+          "supplyFrozenWhilePaused": {
+            "VERIFIED": 104
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/e8dd46322109471981caf7acfacff701",
+        "iteration": 4,
+        "rules": {
+          "impairRevertsWhenNotPaused": {
+            "VERIFIED": 1
+          },
+          "supplyFrozenWhilePaused": {
+            "VERIFIED": 104
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/da33a5376ef44a5a807460de805c4d6e",
+        "iteration": 5,
+        "rules": {
+          "impairRevertsWhenNotPaused": {
+            "VERIFIED": 1
+          },
+          "supplyFrozenWhilePaused": {
+            "VERIFIED": 104
+          }
+        }
+      }
+    ],
+    "final_status": "verified",
+    "unit_status": "ACCEPTED"
+  },
+  "ap_donations_cannot_manipulate_prices_or_claims": {
+    "id": "ap_donations_cannot_manipulate_prices_or_claims",
+    "description": "Donating assets or savings shares to the vault changes no price, conversion, claimable or deposit fill; per filled volume, redeem and cancellation payouts are unchanged and the donation is credited to no one.",
+    "rules": [
+      "donationDoesNotMovePrices",
+      "donationDoesNotChangeDepositFills",
+      "donationDoesNotChangePayouts"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "Donating assets or savings shares to the vault changes no price, conversion, claimable or deposit fill;",
+        "rules": [
+          "donationDoesNotMovePrices",
+          "donationDoesNotChangeDepositFills"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "per filled volume, redeem and cancellation payouts are unchanged and the donation is credited to no one.",
+        "rules": [
+          "donationDoesNotChangePayouts",
+          "donationDoesNotMovePrices"
+        ]
+      }
+    ],
+    "rule_status": {
+      "donationDoesNotMovePrices": "verified",
+      "donationDoesNotChangeDepositFills": "verified",
+      "donationDoesNotChangePayouts": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/0323aeca080143768522fb77fb7bfc33",
+        "iteration": 1,
+        "rules": {
+          "donationDoesNotMovePrices": {
+            "VERIFIED": 1
+          },
+          "donationDoesNotChangeDepositFills": {
+            "VERIFIED": 1
+          },
+          "donationDoesNotChangePayouts": {
+            "VERIFIED": 2
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/1cd1e4cce50f4785ad95afb091e2e491",
+        "iteration": 2,
+        "rules": {
+          "donationDoesNotMovePrices": {
+            "VERIFIED": 1
+          },
+          "donationDoesNotChangeDepositFills": {
+            "VERIFIED": 1
+          },
+          "donationDoesNotChangePayouts": {
+            "VERIFIED": 2
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/c2c4417b503e4ef48a13161395833593",
+        "iteration": 3,
+        "rules": {
+          "donationDoesNotMovePrices": {
+            "VERIFIED": 1
+          },
+          "donationDoesNotChangeDepositFills": {
+            "VERIFIED": 1
+          },
+          "donationDoesNotChangePayouts": {
+            "VERIFIED": 2
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/5ec9f48ca541441daeaa5e5e90259fb8",
+        "iteration": 4,
+        "rules": {
+          "donationDoesNotMovePrices": {
+            "VERIFIED": 1
+          },
+          "donationDoesNotChangeDepositFills": {
+            "VERIFIED": 1
+          },
+          "donationDoesNotChangePayouts": {
+            "VERIFIED": 2
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/e0a3bade065d4929b2bb10dee3cd38a1",
+        "iteration": 5,
+        "rules": {
+          "donationDoesNotMovePrices": {
+            "VERIFIED": 1
+          },
+          "donationDoesNotChangeDepositFills": {
+            "VERIFIED": 1
+          },
+          "donationDoesNotChangePayouts": {
+            "VERIFIED": 2
+          }
+        }
+      }
+    ],
+    "final_status": "verified",
+    "unit_status": "ACCEPTED"
+  },
+  "ap_asset_views_consistent_and_side_effect_free": {
+    "id": "ap_asset_views_consistent_and_side_effect_free",
+    "description": "totalAssets() == convertToAssets(totalSupply), assetsOf(o) == convertToAssets(balanceOf(o)), two holders never exceed totalAssets(), and the price views write no storage and return the same values before and after a same-block drip.",
+    "rules": [
+      "totalAssetsIsConvertedSupply",
+      "assetsOfIsConvertedBalance",
+      "twoHoldersWithinTotalAssets",
+      "totalSupplyIsSumOfBalances",
+      "priceViewsWriteNothing",
+      "priceViewsSameAfterDrip"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "totalAssets() == convertToAssets(totalSupply), assetsOf(o) == convertToAssets(balanceOf(o)),",
+        "rules": [
+          "totalAssetsIsConvertedSupply",
+          "assetsOfIsConvertedBalance"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "two holders never exceed totalAssets(),",
+        "rules": [
+          "twoHoldersWithinTotalAssets",
+          "totalSupplyIsSumOfBalances"
+        ]
+      },
+      {
+        "number": 3,
+        "text": "and the price views write no storage and return the same values before and after a same-block drip.",
+        "rules": [
+          "priceViewsWriteNothing",
+          "priceViewsSameAfterDrip"
+        ]
+      }
+    ],
+    "rule_status": {
+      "totalAssetsIsConvertedSupply": "verified",
+      "assetsOfIsConvertedBalance": "verified",
+      "twoHoldersWithinTotalAssets": "verified",
+      "totalSupplyIsSumOfBalances": "verified",
+      "priceViewsWriteNothing": "verified",
+      "priceViewsSameAfterDrip": "verified"
+    },
+    "required_invariants": {
+      "twoHoldersWithinTotalAssets": [
+        "impair_math.spec:totalSupplyIsSumOfBalances"
+      ]
+    },
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/fedb1ed36b92417a83ca92c2f5b4ad31",
+        "iteration": 1,
+        "rules": {
+          "totalAssetsIsConvertedSupply": {
+            "VERIFIED": 1
+          },
+          "assetsOfIsConvertedBalance": {
+            "VERIFIED": 1
+          },
+          "twoHoldersWithinTotalAssets": {
+            "VERIFIED": 1
+          },
+          "totalSupplyIsSumOfBalances": {
+            "VERIFIED": 32
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/b97e99d87d754393a2808ebd0dbb4b4a",
+        "iteration": 1,
+        "rules": {
+          "priceViewsWriteNothing": {
+            "VERIFIED": 1
+          },
+          "priceViewsSameAfterDrip": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/d880f30cd616400ba37ed177c79dbc8e",
+        "iteration": 2,
+        "rules": {
+          "totalAssetsIsConvertedSupply": {
+            "VERIFIED": 1
+          },
+          "assetsOfIsConvertedBalance": {
+            "VERIFIED": 1
+          },
+          "twoHoldersWithinTotalAssets": {
+            "VERIFIED": 1
+          },
+          "totalSupplyIsSumOfBalances": {
+            "VERIFIED": 32
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/5360e291cac349ab98fd5db9dfb7bc12",
+        "iteration": 2,
+        "rules": {
+          "priceViewsWriteNothing": {
+            "VERIFIED": 1
+          },
+          "priceViewsSameAfterDrip": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/e0f1f6c615cc42168b940e2fa6f67cf1",
+        "iteration": 3,
+        "rules": {
+          "totalAssetsIsConvertedSupply": {
+            "VERIFIED": 1
+          },
+          "assetsOfIsConvertedBalance": {
+            "VERIFIED": 1
+          },
+          "twoHoldersWithinTotalAssets": {
+            "VERIFIED": 1
+          },
+          "totalSupplyIsSumOfBalances": {
+            "VERIFIED": 32,
+            "SANITY_FAILED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/0ef685bb7c6143a3a3ae120d1005cb36",
+        "iteration": 3,
+        "rules": {
+          "priceViewsWriteNothing": {
+            "VERIFIED": 1
+          },
+          "priceViewsSameAfterDrip": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/0495005dd9454ab8a07be3b85c1df4e2",
+        "iteration": 4,
+        "rules": {
+          "totalAssetsIsConvertedSupply": {
+            "VERIFIED": 1
+          },
+          "assetsOfIsConvertedBalance": {
+            "VERIFIED": 1
+          },
+          "twoHoldersWithinTotalAssets": {
+            "VERIFIED": 1
+          },
+          "totalSupplyIsSumOfBalances": {
+            "VERIFIED": 32
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/a1bbaeb30fb44880933eeb97b26a449d",
+        "iteration": 4,
+        "rules": {
+          "priceViewsWriteNothing": {
+            "VERIFIED": 1
+          },
+          "priceViewsSameAfterDrip": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/7086996c948e424fbfddc2e0138d1bcf",
+        "iteration": 5,
+        "rules": {
+          "totalAssetsIsConvertedSupply": {
+            "VERIFIED": 1
+          },
+          "assetsOfIsConvertedBalance": {
+            "VERIFIED": 1
+          },
+          "twoHoldersWithinTotalAssets": {
+            "VERIFIED": 1
+          },
+          "totalSupplyIsSumOfBalances": {
+            "VERIFIED": 32
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/6c4e79296e11493bbed7d076df16d3b8",
+        "iteration": 5,
+        "rules": {
+          "priceViewsWriteNothing": {
+            "VERIFIED": 1
+          },
+          "priceViewsSameAfterDrip": {
+            "VERIFIED": 1
+          }
+        }
+      }
+    ],
+    "final_status": "verified",
+    "unit_status": "ACCEPTED"
+  }
+}

@@ -1,0 +1,405 @@
+{
+  "source": "threat_model.md at f9535237beccad550b36e03799b8896bb1bfe483",
+  "basis": "The committed threat model supplies the starting statements. The user requested an end-to-end run. No separate confirmation of any reworded statement was obtained. Seventeen Payout and claim statements were added from the unverified drafts of AutoProver run e6d1c269; two drafts duplicating P-06 and P-07 were skipped.",
+  "properties": [
+    {
+      "id": "total_supply_equals_sum_of_balances",
+      "sort": "invariant",
+      "description": "`totalSupply` equals the sum of `balanceOf` over all accounts.",
+      "source": "threat_model.md P-01",
+      "original_wording": "`totalSupply` equals the sum of `balanceOf` over all accounts."
+    },
+    {
+      "id": "vault_balance_equals_pending_redeem_shares",
+      "sort": "invariant",
+      "description": "`balanceOf[vault]` equals `pendingRedeemShares`.",
+      "source": "threat_model.md P-02",
+      "original_wording": "`balanceOf[vault]` equals `pendingRedeemShares`."
+    },
+    {
+      "id": "pending_deposit_total_matches_queue",
+      "sort": "invariant",
+      "description": "`pendingDepositSavingsShares` equals the sum of unfilled shares of deposit entries at index \u2265 `processedDepositCount`.",
+      "source": "threat_model.md P-03",
+      "original_wording": "`pendingDepositSavingsShares` equals the sum of unfilled shares of deposit entries at index \u2265 `processedDepositCount`."
+    },
+    {
+      "id": "pending_cancellation_total_matches_queue",
+      "sort": "invariant",
+      "description": "`pendingCancelledDepositSavingsShares` equals the sum of unfilled shares of cancellation entries at index \u2265 `processedDepositCancellationCount`.",
+      "source": "threat_model.md P-04",
+      "original_wording": "`pendingCancelledDepositSavingsShares` equals the sum of unfilled shares of cancellation entries at index \u2265 `processedDepositCancellationCount`."
+    },
+    {
+      "id": "pending_redeem_total_matches_queue",
+      "sort": "invariant",
+      "description": "`pendingRedeemShares` equals the sum of unfilled shares of redeem entries at index \u2265 `processedRedeemCount`.",
+      "source": "threat_model.md P-05",
+      "original_wording": "`pendingRedeemShares` equals the sum of unfilled shares of redeem entries at index \u2265 `processedRedeemCount`."
+    },
+    {
+      "id": "total_claimable_equals_sum_of_claimable",
+      "sort": "invariant",
+      "description": "`totalClaimable` equals the sum of `claimableAssetsOf` over all accounts.",
+      "source": "threat_model.md P-06",
+      "original_wording": "`totalClaimable` equals the sum of `claimableAssetsOf` over all accounts."
+    },
+    {
+      "id": "claimable_assets_are_backed",
+      "sort": "invariant",
+      "description": "The vault's asset balance is at least `totalClaimable`.",
+      "source": "threat_model.md P-07",
+      "original_wording": "The vault's asset balance is at least `totalClaimable`."
+    },
+    {
+      "id": "processed_entries_are_empty_and_heads_in_range",
+      "sort": "invariant",
+      "description": "In each queue, the head counter is at most the queue length, and every entry below it has zero shares.",
+      "source": "threat_model.md P-08",
+      "original_wording": "In each queue, the head counter is at most the queue length, and every entry below it has zero shares."
+    },
+    {
+      "id": "rate_state_is_sane",
+      "sort": "invariant",
+      "description": "`RAY \u2264 minVSR \u2264 maxVSR \u2264 MAX_VSR`, `RAY \u2264 vsr \u2264 MAX_VSR`, and both fee rates are at most `MAX_REDEEM_FEE`. The live `vsr` need not be inside the live bounds, and the live fee need not be at most the live maximum.",
+      "source": "threat_model.md P-09",
+      "original_wording": "`RAY \u2264 minVSR \u2264 maxVSR \u2264 MAX_VSR`, `RAY \u2264 vsr \u2264 MAX_VSR`, and both fee rates are at most `MAX_REDEEM_FEE`. The live `vsr` need not be inside the live bounds, and the live fee need not be at most the live maximum."
+    },
+    {
+      "id": "net_backing_margin_never_decreases_within_block",
+      "sort": "safety_property",
+      "description": "Inside one block, for every vault method except `take` (and `upgradeToAndCall`), the net backing margin after the call is at least the margin before the call.",
+      "source": "threat_model.md P-10",
+      "original_wording": "Inside one block, for every vault method except `take` (and `upgradeToAndCall`), the net backing margin after the call is at least the margin before the call."
+    },
+    {
+      "id": "free_backing_reduced_only_by_take_and_redeem_fills",
+      "sort": "safety_property",
+      "description": "No vault method other than `take` and `processPendingRedeems` lowers the free backing (signed).",
+      "source": "threat_model.md P-11",
+      "original_wording": "No vault method other than `take` and `processPendingRedeems` lowers the free backing (signed)."
+    },
+    {
+      "id": "deposit_redeem_round_trip_creates_no_value",
+      "sort": "attack_vector",
+      "description": "Start: user U has no pending request and no claimable assets. In one block: U `requestDeposit(a)`; operator `processPendingDeposits`; U `requestRedeem` of the shares just minted to U; operator `processPendingRedeems`. Then U's asset balance plus claimable assets is at most U's asset balance at the start.",
+      "source": "threat_model.md P-12",
+      "original_wording": "Start: user U has no pending request and no claimable assets. In one block: U `requestDeposit(a)`; operator `processPendingDeposits`; U `requestRedeem` of the shares just minted to U; operator `processPendingRedeems`. Then U's asset balance plus claimable assets is at most U's asset balance at the start."
+    },
+    {
+      "id": "shares_leave_only_with_owner_consent",
+      "sort": "safety_property",
+      "description": "For every vault method and every account `a` other than the vault: if `balanceOf[a]` falls, the caller is `a`, or the caller's allowance from `a` before the call was at least the decrease.",
+      "source": "threat_model.md P-13",
+      "original_wording": "For every vault method and every account `a` other than the vault: if `balanceOf[a]` falls, the caller is `a`, or the caller's allowance from `a` before the call was at least the decrease."
+    },
+    {
+      "id": "payouts_reach_only_request_owners",
+      "sort": "safety_property",
+      "description": "In `processPendingDepositCancellations` and `processPendingRedeems`, the asset balance of an account other than the vault and the savings vault, and the claimable balance of any account, rise only if that account owns a request filled in the call.",
+      "source": "threat_model.md P-14",
+      "original_wording": "In `processPendingDepositCancellations` and `processPendingRedeems`, the asset balance of an account other than the vault and the savings vault, and the claimable balance of any account, rise only if that account owns a request filled in the call."
+    },
+    {
+      "id": "cancellation_request_keeps_deposit_owner",
+      "sort": "safety_property",
+      "description": "For every caller, including `OPERATOR_ROLE` and an operator that owns the request, the cancellation entry created by `requestDepositCancellation(id, s)` has the owner of deposit request `id`.",
+      "source": "threat_model.md P-15",
+      "original_wording": "For every caller, including `OPERATOR_ROLE` and an operator that owns the request, the cancellation entry created by `requestDepositCancellation(id, s)` has the owner of deposit request `id`."
+    },
+    {
+      "id": "request_owner_is_immutable",
+      "sort": "safety_property",
+      "description": "For every method, every queue and every entry with nonzero unfilled shares before and after the call, its owner is the same before and after.",
+      "source": "threat_model.md P-16",
+      "original_wording": "For every method, every queue and every entry with nonzero unfilled shares before and after the call, its owner is the same before and after."
+    },
+    {
+      "id": "request_shares_never_increase",
+      "sort": "safety_property",
+      "description": "For every method, every queue and every index below the queue length before the call, the entry's unfilled shares do not increase.",
+      "source": "threat_model.md P-17",
+      "original_wording": "For every method, every queue and every index below the queue length before the call, the entry's unfilled shares do not increase."
+    },
+    {
+      "id": "same_block_price_moves_only_by_impair",
+      "sort": "attack_vector",
+      "description": "Inside one block, for every vault method except `impair` (and `upgradeToAndCall`), `nowChi()` is the same before and after the call. This includes `drip` and `setVSR`.",
+      "source": "threat_model.md P-18",
+      "original_wording": "Inside one block, for every vault method except `impair` (and `upgradeToAndCall`), `nowChi()` is the same before and after the call. This includes `drip` and `setVSR`."
+    },
+    {
+      "id": "redeem_fill_burns_exactly_filled_shares",
+      "sort": "safety_property",
+      "description": "In `processPendingRedeems`, the decrease of `totalSupply` equals the decrease of `pendingRedeemShares`. So no fee is taken at fill time, and a fee change after the request does not touch it.",
+      "source": "threat_model.md P-19",
+      "original_wording": "In `processPendingRedeems`, the decrease of `totalSupply` equals the decrease of `pendingRedeemShares`. So no fee is taken at fill time, and a fee change after the request does not touch it."
+    },
+    {
+      "id": "queued_redeemer_bears_impairment_like_holder",
+      "sort": "safety_property",
+      "description": "Start: not paused, `redeemFeeRate == 0`, enough liquidity, holder R with `s` shares, all steps in one block. Run A: R `requestRedeem(s)`; `pause`; `impair(L)`; `unpause`; `processPendingRedeems`. Run B: `pause`; `impair(L)`; `unpause`; R `requestRedeem(s)`; `processPendingRedeems`. R's proceeds (direct plus claimable) are equal in both runs.",
+      "source": "threat_model.md P-20",
+      "original_wording": "Start: not paused, `redeemFeeRate == 0`, enough liquidity, holder R with `s` shares, all steps in one block. Run A: R `requestRedeem(s)`; `pause`; `impair(L)`; `unpause`; `processPendingRedeems`. Run B: `pause`; `impair(L)`; `unpause`; R `requestRedeem(s)`; `processPendingRedeems`. R's proceeds (direct plus claimable) are equal in both runs."
+    },
+    {
+      "id": "split_deposit_fill_never_mints_more",
+      "sort": "attack_vector",
+      "description": "From the same state and block: if one `processPendingDeposits` call fills `x` savings shares of the head request, and instead two calls fill `x1` then `x2` with `x1 + x2 = x`, the two calls mint the owner no more vault shares in total than the one call.",
+      "source": "threat_model.md P-21",
+      "original_wording": "From the same state and block: if one `processPendingDeposits` call fills `x` savings shares of the head request, and instead two calls fill `x1` then `x2` with `x1 + x2 = x`, the two calls mint the owner no more vault shares in total than the one call."
+    },
+    {
+      "id": "split_redeem_fill_never_pays_more",
+      "sort": "attack_vector",
+      "description": "From the same state and block: if one `processPendingRedeems` call burns `x` shares of the head request, and instead two calls burn `x1` then `x2` with `x1 + x2 = x`, the two calls pay the owner no more assets (direct plus claimable) in total than the one call.",
+      "source": "threat_model.md P-22",
+      "original_wording": "From the same state and block: if one `processPendingRedeems` call burns `x` shares of the head request, and instead two calls burn `x1` then `x2` with `x1 + x2 = x`, the two calls pay the owner no more assets (direct plus claimable) in total than the one call."
+    },
+    {
+      "id": "deposit_processing_makes_progress",
+      "sort": "safety_property",
+      "description": "`processPendingDeposits(m, n)` by `OPERATOR_ROLE` does not revert, and raises `processedDepositCount` or lowers the head entry's unfilled shares, when: not paused; `m \u2265 1`; `n \u2265 1`; a pending entry exists; every non-cancelled entry among the first `n` pending entries has a `REGISTERED` owner; `nowChi() > 0`; `savings.convertToShares(convertToAssets(availableCapacity())) \u2265 1`; `drip()` does not revert; A-16 holds.",
+      "source": "threat_model.md P-23",
+      "original_wording": "`processPendingDeposits(m, n)` by `OPERATOR_ROLE` does not revert, and raises `processedDepositCount` or lowers the head entry's unfilled shares, when: not paused; `m \u2265 1`; `n \u2265 1`; a pending entry exists; every non-cancelled entry among the first `n` pending entries has a `REGISTERED` owner; `nowChi() > 0`; `savings.convertToShares(convertToAssets(availableCapacity())) \u2265 1`; `drip()` does not revert; A-16 holds."
+    },
+    {
+      "id": "redeem_processing_makes_progress",
+      "sort": "safety_property",
+      "description": "`processPendingRedeems(m, n)` by `OPERATOR_ROLE` does not revert, and raises `processedRedeemCount` or lowers the head entry's unfilled shares, when: not paused; `m \u2265 1`; `n \u2265 1`; a pending entry exists; `nowChi() > 0`; `convertToShares(availableLiquidAssets()) \u2265 1`; `drip()` does not revert; A-16 holds. This holds when the asset transfer to the head owner reverts, when the head has zero net shares (fee-only entry), and when a fill rounds to zero savings shares.",
+      "source": "threat_model.md P-24",
+      "original_wording": "`processPendingRedeems(m, n)` by `OPERATOR_ROLE` does not revert, and raises `processedRedeemCount` or lowers the head entry's unfilled shares, when: not paused; `m \u2265 1`; `n \u2265 1`; a pending entry exists; `nowChi() > 0`; `convertToShares(availableLiquidAssets()) \u2265 1`; `drip()` does not revert; A-16 holds. This holds when the asset transfer to the head owner reverts, when the head has zero net shares (fee-only entry), and when a fill rounds to zero savings shares."
+    },
+    {
+      "id": "cancellation_processing_makes_progress",
+      "sort": "safety_property",
+      "description": "`processPendingDepositCancellations(m, n)` by `OPERATOR_ROLE` does not revert, and raises `processedDepositCancellationCount` or lowers the head entry's unfilled shares, when: `m \u2265 1`; `n \u2265 1`; a pending entry exists; `savings.maxRedeem(vault) \u2265 1`; `drip()` does not revert. This holds paused or not, for every `chi` including zero, and when the asset transfer to the head owner reverts.",
+      "source": "threat_model.md P-25",
+      "original_wording": "`processPendingDepositCancellations(m, n)` by `OPERATOR_ROLE` does not revert, and raises `processedDepositCancellationCount` or lowers the head entry's unfilled shares, when: `m \u2265 1`; `n \u2265 1`; a pending entry exists; `savings.maxRedeem(vault) \u2265 1`; `drip()` does not revert. This holds paused or not, for every `chi` including zero, and when the asset transfer to the head owner reverts."
+    },
+    {
+      "id": "blocked_receiver_cannot_block_payout_queues",
+      "sort": "attack_vector",
+      "description": "For each of `processPendingDepositCancellations` and `processPendingRedeems`: from the same state, if the call succeeds when asset transfers to account X succeed, it also succeeds when asset transfers to X revert. X is neither the vault nor the savings vault.",
+      "source": "threat_model.md P-26",
+      "original_wording": "For each of `processPendingDepositCancellations` and `processPendingRedeems`: from the same state, if the call succeeds when asset transfers to account X succeed, it also succeeds when asset transfers to X revert. X is neither the vault nor the savings vault."
+    },
+    {
+      "id": "unprivileged_call_cannot_block_processing",
+      "sort": "attack_vector",
+      "description": "For each of the three `process*` functions: if the call with given arguments succeeds from a state with `nowChi() > 0`, it also succeeds, in the same block, after any single call made by an account that holds no role. A-16 holds.",
+      "source": "threat_model.md P-27",
+      "original_wording": "For each of the three `process*` functions: if the call with given arguments succeeds from a state with `nowChi() > 0`, it also succeeds, in the same block, after any single call made by an account that holds no role. A-16 holds."
+    },
+    {
+      "id": "registered_owner_can_always_cancel_own_deposit",
+      "sort": "safety_property",
+      "description": "`requestDepositCancellation(id, s)` does not revert when: the caller owns pending deposit request `id`; the caller is `REGISTERED`; the request has `u > 0` unfilled savings shares; and `s == u`, or `minDepositCancellation \u2264 s < u`; queue length and pending sums do not overflow. This holds paused or not, and for every `chi` including zero.",
+      "source": "threat_model.md P-28",
+      "original_wording": "`requestDepositCancellation(id, s)` does not revert when: the caller owns pending deposit request `id`; the caller is `REGISTERED`; the request has `u > 0` unfilled savings shares; and `s == u`, or `minDepositCancellation \u2264 s < u`; queue length and pending sums do not overflow. This holds paused or not, and for every `chi` including zero."
+    },
+    {
+      "id": "operator_can_unblock_deposit_queue",
+      "sort": "safety_property",
+      "description": "Start: not paused; the head deposit request has nonzero shares and an owner that is not `REGISTERED`. Step 1: an operator cancels the head in full. Step 2: an operator calls `processPendingDeposits(0, 1)`. Step 2 does not revert when `drip()` does not revert and A-16 holds, and `processedDepositCount` rises by one.",
+      "source": "threat_model.md P-29",
+      "original_wording": "Start: not paused; the head deposit request has nonzero shares and an owner that is not `REGISTERED`. Step 1: an operator cancels the head in full. Step 2: an operator calls `processPendingDeposits(0, 1)`. Step 2 does not revert when `drip()` does not revert and A-16 holds, and `processedDepositCount` rises by one."
+    },
+    {
+      "id": "full_impairment_keeps_exits_open",
+      "sort": "safety_property",
+      "description": "For `claim`, `transfer`, `transferFrom`, `requestDepositCancellation` and `processPendingDepositCancellations`: if the call succeeds from a state with `chi > 0`, the same call succeeds from the state that differs only by `chi == 0`.",
+      "source": "threat_model.md P-30",
+      "original_wording": "For `claim`, `transfer`, `transferFrom`, `requestDepositCancellation` and `processPendingDepositCancellations`: if the call succeeds from a state with `chi > 0`, the same call succeeds from the state that differs only by `chi == 0`."
+    },
+    {
+      "id": "queue_heads_and_lengths_never_decrease",
+      "sort": "safety_property",
+      "description": "No vault method decreases `processedDepositCount`, `processedDepositCancellationCount`, `processedRedeemCount`, or the length of any of the three queues.",
+      "source": "threat_model.md P-31",
+      "original_wording": "No vault method decreases `processedDepositCount`, `processedDepositCancellationCount`, `processedRedeemCount`, or the length of any of the three queues."
+    },
+    {
+      "id": "role_membership_changes_only_by_admin_or_self",
+      "sort": "safety_property",
+      "description": "After initialization, an account's membership in any role changes only when the caller holds `DEFAULT_ADMIN_ROLE`, or when the account itself renounces its own role.",
+      "source": "threat_model.md P-32",
+      "original_wording": "After initialization, an account's membership in any role changes only when the caller holds `DEFAULT_ADMIN_ROLE`, or when the account itself renounces its own role."
+    },
+    {
+      "id": "self_transfer_changes_nothing",
+      "sort": "safety_property",
+      "description": "A successful `transfer` or `transferFrom` whose sender and receiver are the same account leaves that account's balance and `totalSupply` unchanged.",
+      "source": "threat_model.md P-33",
+      "original_wording": "A successful `transfer` or `transferFrom` whose sender and receiver are the same account leaves that account's balance and `totalSupply` unchanged."
+    },
+    {
+      "id": "eoa_permit_binds_signed_terms",
+      "sort": "safety_property",
+      "description": "From the same state, two successful signature-bytes `permit` calls for the same owner without code and the same signature bytes have the same spender, value and deadline. A successful `permit` raises the owner's nonce by exactly one.",
+      "source": "threat_model.md P-34",
+      "original_wording": "From the same state, two successful signature-bytes `permit` calls for the same owner without code and the same signature bytes have the same spender, value and deadline. A successful `permit` raises the owner's nonce by exactly one."
+    },
+    {
+      "id": "contract_owner_permit_requires_magic_value",
+      "sort": "safety_property",
+      "description": "For an owner with code, `permit` succeeds only if the owner's `isValidSignature` static call succeeds and returns at least 32 bytes that decode to the ERC-1271 magic value.",
+      "source": "threat_model.md P-35",
+      "original_wording": "For an owner with code, `permit` succeeds only if the owner's `isValidSignature` static call succeeds and returns at least 32 bytes that decode to the ERC-1271 magic value."
+    },
+    {
+      "id": "self_funded_exit_does_not_shift_impairment",
+      "sort": "attack_vector",
+      "description": "Start: not paused; free backing \u2264 0; holder M is `REGISTERED`, holds no role, and has balance \u2265 `r` \u2265 `minRedeem`; H is another holder that takes no action; operator, pauser and loss manager are distinct honest callers; all steps in one block; `L` is admissible in both runs. Run A: M `requestRedeem(r)`; `pause`; `impair(L)`. Run B: M `requestRedeem(r)`; M `requestDeposit(a)`; operator `processPendingRedeems`; `pause`; `impair(L)`. H's asset value `convertToAssets(balanceOf(H))` after B is at least H's asset value after A, minus the T-5 bound.",
+      "source": "threat_model.md P-36",
+      "original_wording": "Start: not paused; free backing \u2264 0; holder M is `REGISTERED`, holds no role, and has balance \u2265 `r` \u2265 `minRedeem`; H is another holder that takes no action; operator, pauser and loss manager are distinct honest callers; all steps in one block; `L` is admissible in both runs. Run A: M `requestRedeem(r)`; `pause`; `impair(L)`. Run B: M `requestRedeem(r)`; M `requestDeposit(a)`; operator `processPendingRedeems`; `pause`; `impair(L)`. H's asset value `convertToAssets(balanceOf(H))` after B is at least H's asset value after A, minus the T-5 bound."
+    },
+    {
+      "id": "deposit_filled_before_impair_bears_no_prior_loss",
+      "sort": "attack_vector",
+      "description": "Start: not paused; a non-cancelled deposit request of `REGISTERED` owner E is at the head; capacity is free; `L` is admissible in both runs. Run A: `processPendingDeposits`; `pause`; `impair(L)`. Run B: `pause`; `impair(L)`; `unpause`; `processPendingDeposits` with the same arguments. E's share value at the end of A is at least E's share value at the end of B, minus the T-2 and T-5 bounds.",
+      "source": "threat_model.md P-37",
+      "original_wording": "Start: not paused; a non-cancelled deposit request of `REGISTERED` owner E is at the head; capacity is free; `L` is admissible in both runs. Run A: `processPendingDeposits`; `pause`; `impair(L)`. Run B: `pause`; `impair(L)`; `unpause`; `processPendingDeposits` with the same arguments. E's share value at the end of A is at least E's share value at the end of B, minus the T-2 and T-5 bounds."
+    },
+    {
+      "id": "transfer_from_requires_allowance_for_any_amount",
+      "sort": "attack_vector",
+      "description": "`transferFrom(from, to, amount)` reverts when the caller is not `from` and `allowance[from][caller]` is zero, for every amount including zero and for every `from` including `address(0)`.",
+      "source": "threat_model.md P-38",
+      "original_wording": "`transferFrom(from, to, amount)` reverts when the caller is not `from` and `allowance[from][caller]` is zero, for every amount including zero and for every `from` including `address(0)`."
+    },
+    {
+      "id": "new_requests_have_nonzero_shares",
+      "sort": "safety_property",
+      "description": "Every entry appended by `requestDeposit`, `requestDepositCancellation` or `requestRedeem` has nonzero shares.",
+      "source": "threat_model.md P-39",
+      "original_wording": "Every entry appended by `requestDeposit`, `requestDepositCancellation` or `requestRedeem` has nonzero shares."
+    },
+    {
+      "id": "partially_trusted_roles_never_left_empty",
+      "sort": "safety_property",
+      "description": "For `OPERATOR_ROLE` and `UNPAUSER_ROLE`: no call by an account without `DEFAULT_ADMIN_ROLE` lowers the role's member count from at least one to zero.",
+      "source": "threat_model.md P-40",
+      "original_wording": "For `OPERATOR_ROLE` and `UNPAUSER_ROLE`: no call by an account without `DEFAULT_ADMIN_ROLE` lowers the role's member count from at least one to zero."
+    },
+    {
+      "id": "owner_status_never_blocks_or_changes_payout",
+      "sort": "attack_vector",
+      "description": "Take two states that differ only in accountStatusOf[O], where O owns a pending cancellation or redeem entry. If processPendingDepositCancellations(m, n), or processPendingRedeems(m, n) when not paused, succeeds in one state, it succeeds in the other. O's total proceeds (direct plus claimable rise) are equal in both. Queue heads and every other owner's proceeds are identical. (Involves: Payout and claim, Account status (compliance), Deposit cancellation queue, Redeem queue and redeem fee.)",
+      "source": "autoprover e6d1c269, Payout and claim (drafted, unverified)",
+      "original_wording": "Take two states that differ only in accountStatusOf[O], where O owns a pending cancellation or redeem entry. If processPendingDepositCancellations(m, n), or processPendingRedeems(m, n) when not paused, succeeds in one state, it succeeds in the other. O's total proceeds (direct plus claimable rise) are equal in both. Queue heads and every other owner's proceeds are identical. (Involves: Payout and claim, Account status (compliance), Deposit cancellation queue, Redeem queue and redeem fee.)"
+    },
+    {
+      "id": "claim_state_settled_before_asset_transfer",
+      "sort": "attack_vector",
+      "description": "In claim(owner), at the moment control reaches the asset transfer to the owner, claimableAssetsOf[owner] is already 0 and totalClaimable is already lower by the paid amount. So a re-entrant claim(owner) or process call during that transfer finds nothing to claim, and the owner's total receipt from one credit never exceeds that credit. (Involves: Payout and claim, Underlying Asset.)",
+      "source": "autoprover e6d1c269, Payout and claim (drafted, unverified)",
+      "original_wording": "In claim(owner), at the moment control reaches the asset transfer to the owner, claimableAssetsOf[owner] is already 0 and totalClaimable is already lower by the paid amount. So a re-entrant claim(owner) or process call during that transfer finds nothing to claim, and the owner's total receipt from one credit never exceeds that credit. (Involves: Payout and claim, Underlying Asset.)"
+    },
+    {
+      "id": "fallback_credits_accumulate_additively",
+      "sort": "safety_property",
+      "description": "Suppose owner O receives fallback credits a1..ak, from several entries, both payout queues, several calls or partial fills. claimableAssetsOf[O] then equals its prior value plus a1+...+ak. An earlier unclaimed credit is never overwritten or reduced. A later claim(O) pays exactly the total. (Involves: Payout and claim, Deposit cancellation queue, Redeem queue and redeem fee.)",
+      "source": "autoprover e6d1c269, Payout and claim (drafted, unverified)",
+      "original_wording": "Suppose owner O receives fallback credits a1..ak, from several entries, both payout queues, several calls or partial fills. claimableAssetsOf[O] then equals its prior value plus a1+...+ak. An earlier unclaimed credit is never overwritten or reduced. A later claim(O) pays exactly the total. (Involves: Payout and claim, Deposit cancellation queue, Redeem queue and redeem fee.)"
+    },
+    {
+      "id": "failed_claim_keeps_credit",
+      "sort": "safety_property",
+      "description": "If claim(owner) reverts because the asset transfer to the owner reverts, claimableAssetsOf[owner] and totalClaimable are unchanged. Once the block is lifted, claim(owner) succeeds and pays the full recorded amount. (Involves: Payout and claim, Underlying Asset.)",
+      "source": "autoprover e6d1c269, Payout and claim (drafted, unverified)",
+      "original_wording": "If claim(owner) reverts because the asset transfer to the owner reverts, claimableAssetsOf[owner] and totalClaimable are unchanged. Once the block is lifted, claim(owner) succeeds and pays the full recorded amount. (Involves: Payout and claim, Underlying Asset.)"
+    },
+    {
+      "id": "freeze_and_unfreeze_preserve_claim_and_balance",
+      "sort": "safety_property",
+      "description": "setAccountStatus never changes claimableAssetsOf or totalClaimable. Suppose FROZEN account a has claim c > 0 and is set to NONE or REGISTERED. Then claim(a) by any non-FROZEN caller, with the asset transfer to a not blocked, succeeds and pays exactly c plus any credits added in between. a can also transfer its full, unchanged balance. (Involves: Account status (compliance), Payout and claim, ERC-20 token and permit, Warden.)",
+      "source": "autoprover e6d1c269, Payout and claim (drafted, unverified)",
+      "original_wording": "setAccountStatus never changes claimableAssetsOf or totalClaimable. Suppose FROZEN account a has claim c > 0 and is set to NONE or REGISTERED. Then claim(a) by any non-FROZEN caller, with the asset transfer to a not blocked, succeeds and pays exactly c plus any credits added in between. a can also transfer its full, unchanged balance. (Involves: Account status (compliance), Payout and claim, ERC-20 token and permit, Warden.)"
+    },
+    {
+      "id": "claims_of_different_owners_commute",
+      "sort": "safety_property",
+      "description": "Take distinct owners O1 and O2 with nonzero claimable balances, neither FROZEN, with transfers to both succeeding. claim(O1) then claim(O2) succeeds exactly when claim(O2) then claim(O1) succeeds, and both orders end in identical states. One owner's claim never makes another's revert. (Involves: Payout and claim, Underlying Asset.)",
+      "source": "autoprover e6d1c269, Payout and claim (drafted, unverified)",
+      "original_wording": "Take distinct owners O1 and O2 with nonzero claimable balances, neither FROZEN, with transfers to both succeeding. claim(O1) then claim(O2) succeeds exactly when claim(O2) then claim(O1) succeeds, and both orders end in identical states. One owner's claim never makes another's revert. (Involves: Payout and claim, Underlying Asset.)"
+    },
+    {
+      "id": "each_fill_paid_once_and_consumes_savings_shares_once",
+      "sort": "safety_property",
+      "description": "For every fill of a request owned by O in processPendingDepositCancellations or processPendingRedeems, exactly one of two outcomes holds. Either O's asset balance rises by the assets paid and claimableAssetsOf[O] stays unchanged, or O's asset balance stays unchanged and claimableAssetsOf[O] rises by the assets received. The vault's savings-share balance falls by exactly the savings shares computed for that fill. For a redeem fill that amount is savings.convertToShares(convertToAssets(burned)). This holds on both routes: a failed direct attempt consumes no savings shares in addition to the fallback. Over a whole call, the savings-share balance falls by exactly the sum of the per-fill amounts. (Involves: Payout and claim, Redeem queue and redeem fee, Deposit cancellation queue, Savings Vault.)",
+      "source": "autoprover e6d1c269, Payout and claim (drafted, unverified)",
+      "original_wording": "For every fill of a request owned by O in processPendingDepositCancellations or processPendingRedeems, exactly one of two outcomes holds. Either O's asset balance rises by the assets paid and claimableAssetsOf[O] stays unchanged, or O's asset balance stays unchanged and claimableAssetsOf[O] rises by the assets received. The vault's savings-share balance falls by exactly the savings shares computed for that fill. For a redeem fill that amount is savings.convertToShares(convertToAssets(burned)). This holds on both routes: a failed direct attempt consumes no savings shares in addition to the fallback. Over a whole call, the savings-share balance falls by exactly the sum of the per-fill amounts. (Involves: Payout and claim, Redeem queue and redeem fee, Deposit cancellation queue, Savings Vault.)"
+    },
+    {
+      "id": "fallback_credit_equals_vault_asset_inflow",
+      "sort": "safety_property",
+      "description": "In processPendingDepositCancellations and processPendingRedeems, the increase of totalClaimable equals the increase of asset.balanceOf(vault), strictly (T-7). The sum of the claimableAssetsOf increases over the owners of the entries filled in the call equals the same amount. (Involves: Payout and claim, Deposit cancellation queue, Redeem queue and redeem fee, Underlying Asset, Savings Vault.)",
+      "source": "autoprover e6d1c269, Payout and claim (drafted, unverified)",
+      "original_wording": "In processPendingDepositCancellations and processPendingRedeems, the increase of totalClaimable equals the increase of asset.balanceOf(vault), strictly (T-7). The sum of the claimableAssetsOf increases over the owners of the entries filled in the call equals the same amount. (Involves: Payout and claim, Deposit cancellation queue, Redeem queue and redeem fee, Underlying Asset, Savings Vault.)"
+    },
+    {
+      "id": "vault_asset_balance_lowered_only_by_claim",
+      "sort": "safety_property",
+      "description": "No entry point other than claim ends with a lower asset.balanceOf(vault) than it started with. requestDeposit forwards the pulled assets to the savings vault and nets zero. take, the process functions, transfers and setters never lower it. In processPendingRedeems in particular, the rise in asset.balanceOf(vault) equals exactly the rise in totalClaimable: fills are funded only from savings shares, never from asset tokens that back existing claims. (Involves: Payout and claim, Redeem queue and redeem fee, Deposit queue, Underlying Asset.)",
+      "source": "autoprover e6d1c269, Payout and claim (drafted, unverified)",
+      "original_wording": "No entry point other than claim ends with a lower asset.balanceOf(vault) than it started with. requestDeposit forwards the pulled assets to the savings vault and nets zero. take, the process functions, transfers and setters never lower it. In processPendingRedeems in particular, the rise in asset.balanceOf(vault) equals exactly the rise in totalClaimable: fills are funded only from savings shares, never from asset tokens that back existing claims. (Involves: Payout and claim, Redeem queue and redeem fee, Deposit queue, Underlying Asset.)"
+    },
+    {
+      "id": "claimable_decreases_only_by_own_claim_to_zero",
+      "sort": "safety_property",
+      "description": "claimableAssetsOf[o] decreases only through a successful claim(o), and only to zero. totalClaimable decreases only through claim, by exactly the owner's prior claimable. No other function lowers any claimable balance, admin and role functions included (impair, take, setAccountStatus, setVSR, drip).",
+      "source": "autoprover e6d1c269, Payout and claim (drafted, unverified)",
+      "original_wording": "claimableAssetsOf[o] decreases only through a successful claim(o), and only to zero. totalClaimable decreases only through claim, by exactly the owner's prior claimable. No other function lowers any claimable balance, admin and role functions included (impair, take, setAccountStatus, setVSR, drip)."
+    },
+    {
+      "id": "direct_route_used_when_owner_can_receive",
+      "sort": "safety_property",
+      "description": "Consider a fill whose owner is REGISTERED at processing time, where the asset transfer to the owner does not revert and the direct call has enough gas. The owner's asset balance rises by the assets paid, and claimableAssetsOf[owner] and totalClaimable stay unchanged. (Involves: Payout and claim, Account status (compliance), Savings Vault, Underlying Asset.)",
+      "source": "autoprover e6d1c269, Payout and claim (drafted, unverified)",
+      "original_wording": "Consider a fill whose owner is REGISTERED at processing time, where the asset transfer to the owner does not revert and the direct call has enough gas. The owner's asset balance rises by the assets paid, and claimableAssetsOf[owner] and totalClaimable stay unchanged. (Involves: Payout and claim, Account status (compliance), Savings Vault, Underlying Asset.)"
+    },
+    {
+      "id": "claim_pays_exact_balance_to_owner_once",
+      "sort": "safety_property",
+      "description": "A successful claim(owner) by any caller has these effects: it sets claimableAssetsOf[owner] to 0; it lowers totalClaimable and asset.balanceOf(vault) by exactly the prior claimable; it raises asset.balanceOf(owner) by exactly that amount; it returns that amount. It leaves the caller's asset balance (when caller != owner) and every other claimable balance unchanged. A second claim(owner) with no payout fill to the owner in between reverts and transfers nothing. (Involves: Payout and claim, Underlying Asset.)",
+      "source": "autoprover e6d1c269, Payout and claim (drafted, unverified)",
+      "original_wording": "A successful claim(owner) by any caller has these effects: it sets claimableAssetsOf[owner] to 0; it lowers totalClaimable and asset.balanceOf(vault) by exactly the prior claimable; it raises asset.balanceOf(owner) by exactly that amount; it returns that amount. It leaves the caller's asset balance (when caller != owner) and every other claimable balance unchanged. A second claim(owner) with no payout fill to the owner in between reverts and transfers nothing. (Involves: Payout and claim, Underlying Asset.)"
+    },
+    {
+      "id": "claim_liveness_independent_of_pause_and_chi",
+      "sort": "safety_property",
+      "description": "claim(owner) does not revert when neither the caller nor the owner is FROZEN, claimableAssetsOf[owner] > 0, and the asset transfer to the owner does not revert. This holds paused or not, for every chi including chi == 0, and regardless of queue state or taken liquidity. (Involves: Payout and claim, Underlying Asset, Pause control, Rate accumulator and impairment.)",
+      "source": "autoprover e6d1c269, Payout and claim (drafted, unverified)",
+      "original_wording": "claim(owner) does not revert when neither the caller nor the owner is FROZEN, claimableAssetsOf[owner] > 0, and the asset transfer to the owner does not revert. This holds paused or not, for every chi including chi == 0, and regardless of queue state or taken liquidity. (Involves: Payout and claim, Underlying Asset, Pause control, Rate accumulator and impairment.)"
+    },
+    {
+      "id": "claims_unaffected_by_rate_and_impairment",
+      "sort": "safety_property",
+      "description": "drip, setVSR, impair and changes of nowChi() leave every claimableAssetsOf[a] and totalClaimable unchanged. (Involves: Payout and claim, Rate accumulator and impairment.)",
+      "source": "autoprover e6d1c269, Payout and claim (drafted, unverified)",
+      "original_wording": "drip, setVSR, impair and changes of nowChi() leave every claimableAssetsOf[a] and totalClaimable unchanged. (Involves: Payout and claim, Rate accumulator and impairment.)"
+    },
+    {
+      "id": "no_claimable_for_vault_or_zero_address",
+      "sort": "invariant",
+      "description": "claimableAssetsOf[address(this)] == 0 and claimableAssetsOf[address(0)] == 0 at all times.",
+      "source": "autoprover e6d1c269, Payout and claim (drafted, unverified)",
+      "original_wording": "claimableAssetsOf[address(this)] == 0 and claimableAssetsOf[address(0)] == 0 at all times."
+    },
+    {
+      "id": "claim_outcome_independent_of_caller",
+      "sort": "safety_property",
+      "description": "From the same state, claim(owner) by two different non-FROZEN callers C1 and C2 either both revert or both succeed. When they succeed, the end states are identical. (Involves: Payout and claim, Account status (compliance).)",
+      "source": "autoprover e6d1c269, Payout and claim (drafted, unverified)",
+      "original_wording": "From the same state, claim(owner) by two different non-FROZEN callers C1 and C2 either both revert or both succeed. When they succeed, the end states are identical. (Involves: Payout and claim, Account status (compliance).)"
+    },
+    {
+      "id": "zero_asset_fill_neither_reverts_nor_credits",
+      "sort": "safety_property",
+      "description": "A fill whose savings redeem amount is zero, or whose payout is zero assets, does not make processPendingRedeems or processPendingDepositCancellations revert, whatever the owner's status. It leaves claimableAssetsOf[owner] and totalClaimable unchanged. (Involves: Payout and claim, Redeem queue and redeem fee, Deposit cancellation queue, Savings Vault.)",
+      "source": "autoprover e6d1c269, Payout and claim (drafted, unverified)",
+      "original_wording": "A fill whose savings redeem amount is zero, or whose payout is zero assets, does not make processPendingRedeems or processPendingDepositCancellations revert, whatever the owner's status. It leaves claimableAssetsOf[owner] and totalClaimable unchanged. (Involves: Payout and claim, Redeem queue and redeem fee, Deposit cancellation queue, Savings Vault.)"
+    }
+  ]
+}

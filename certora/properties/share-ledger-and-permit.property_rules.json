@@ -1,0 +1,217 @@
+{
+  "shares_leave_only_with_owner_consent": {
+    "id": "P-13",
+    "description": "For every vault method and every account `a` other than the vault: if `balanceOf[a]` falls, the caller is `a`, or the caller's allowance from `a` before the call was at least the decrease.",
+    "rules": [
+      "balance_decrease_requires_authorization"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "For every vault method and every account `a` other than the vault: if `balanceOf[a]` falls, the caller is `a`, or the caller's allowance from `a` before the call was at least the decrease.",
+        "rules": [
+          "balance_decrease_requires_authorization"
+        ]
+      }
+    ],
+    "rule_status": {
+      "balance_decrease_requires_authorization": "verified"
+    },
+    "required_invariants": {
+      "balance_decrease_requires_authorization": [
+        "share-supply.spec:total_supply_equals_sum_of_balances"
+      ]
+    },
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/7f1d2b00a6f34258be2f411ef072a101",
+        "iteration": 1,
+        "rules": {
+          "balance_decrease_requires_authorization": {
+            "VERIFIED": 99,
+            "VIOLATED": 5
+          }
+        }
+      }
+    ],
+    "final_status": "partial"
+  },
+  "self_transfer_changes_nothing": {
+    "id": "P-33",
+    "description": "A successful `transfer` or `transferFrom` whose sender and receiver are the same account leaves that account's balance and `totalSupply` unchanged.",
+    "rules": [
+      "direct_self_transfer_preserves_balance_and_supply",
+      "delegated_self_transfer_preserves_balance_and_supply"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "leaves that account's balance",
+        "rules": [
+          "direct_self_transfer_preserves_balance_and_supply",
+          "delegated_self_transfer_preserves_balance_and_supply"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "`totalSupply` unchanged",
+        "rules": [
+          "direct_self_transfer_preserves_balance_and_supply",
+          "delegated_self_transfer_preserves_balance_and_supply"
+        ]
+      }
+    ],
+    "rule_status": {
+      "direct_self_transfer_preserves_balance_and_supply": "verified",
+      "delegated_self_transfer_preserves_balance_and_supply": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/7f1d2b00a6f34258be2f411ef072a101",
+        "iteration": 1,
+        "rules": {
+          "direct_self_transfer_preserves_balance_and_supply": {
+            "VERIFIED": 1
+          },
+          "delegated_self_transfer_preserves_balance_and_supply": {
+            "VERIFIED": 1
+          }
+        }
+      }
+    ],
+    "final_status": "verified"
+  },
+  "eoa_permit_binds_signed_terms": {
+    "id": "P-34",
+    "description": "From the same state, two successful signature-bytes `permit` calls for the same owner without code and the same signature bytes have the same spender, value and deadline. A successful `permit` raises the owner's nonce by exactly one.",
+    "rules": [
+      "signature_bytes_nonce_matches_uint256_successor",
+      "signature_fields_nonce_matches_uint256_successor",
+      "signature_bytes_bind_all_terms",
+      "signature_bytes_consume_one_nonce",
+      "signature_fields_consume_one_nonce"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "From the same state, two successful signature-bytes `permit` calls for the same owner without code and the same signature bytes have the same spender, value and deadline.",
+        "rules": [
+          "signature_bytes_bind_all_terms"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "A successful `permit` raises the owner's nonce by exactly one.",
+        "rules": [
+          "signature_bytes_consume_one_nonce",
+          "signature_fields_consume_one_nonce"
+        ]
+      }
+    ],
+    "rule_status": {
+      "signature_bytes_nonce_matches_uint256_successor": "verified",
+      "signature_fields_nonce_matches_uint256_successor": "verified",
+      "signature_bytes_bind_all_terms": "verified",
+      "signature_bytes_consume_one_nonce": "violated",
+      "signature_fields_consume_one_nonce": "violated"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/7f1d2b00a6f34258be2f411ef072a101",
+        "iteration": 1,
+        "rules": {
+          "signature_bytes_bind_all_terms": {
+            "VIOLATED": 1
+          },
+          "signature_bytes_consume_one_nonce": {
+            "VIOLATED": 1
+          },
+          "signature_fields_consume_one_nonce": {
+            "VIOLATED": 1
+          }
+        }
+      }
+    ],
+    "final_status": "violated"
+  },
+  "contract_owner_permit_requires_magic_value": {
+    "id": "P-35",
+    "description": "For an owner with code, `permit` succeeds only if the owner's `isValidSignature` static call succeeds and returns at least 32 bytes that decode to the ERC-1271 magic value.",
+    "rules": [
+      "wallet_must_authorize_signature_bytes",
+      "wallet_must_authorize_signature_fields"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "the owner's `isValidSignature` static call succeeds",
+        "rules": [
+          "wallet_must_authorize_signature_bytes",
+          "wallet_must_authorize_signature_fields"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "returns at least 32 bytes that decode to the ERC-1271 magic value",
+        "rules": [
+          "wallet_must_authorize_signature_bytes",
+          "wallet_must_authorize_signature_fields"
+        ]
+      }
+    ],
+    "rule_status": {
+      "wallet_must_authorize_signature_bytes": "verified",
+      "wallet_must_authorize_signature_fields": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/7f1d2b00a6f34258be2f411ef072a101",
+        "iteration": 1,
+        "rules": {
+          "wallet_must_authorize_signature_bytes": {
+            "VIOLATED": 1
+          },
+          "wallet_must_authorize_signature_fields": {
+            "VIOLATED": 1
+          }
+        }
+      }
+    ],
+    "final_status": "partial"
+  },
+  "transfer_from_requires_allowance_for_any_amount": {
+    "id": "P-38",
+    "description": "`transferFrom(from, to, amount)` reverts when the caller is not `from` and `allowance[from][caller]` is zero, for every amount including zero and for every `from` including `address(0)`.",
+    "rules": [
+      "delegated_transfer_requires_positive_allowance"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "`transferFrom(from, to, amount)` reverts when the caller is not `from` and `allowance[from][caller]` is zero, for every amount including zero and for every `from` including `address(0)`.",
+        "rules": [
+          "delegated_transfer_requires_positive_allowance"
+        ]
+      }
+    ],
+    "rule_status": {
+      "delegated_transfer_requires_positive_allowance": "violated"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/15cd2e59a22843299edefed676651618",
+        "iteration": 1,
+        "rules": {
+          "delegated_transfer_requires_positive_allowance": {
+            "VIOLATED": 1
+          }
+        }
+      }
+    ],
+    "final_status": "violated"
+  }
+}

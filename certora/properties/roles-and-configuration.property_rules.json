@@ -1,0 +1,91 @@
+{
+  "role_membership_changes_only_by_admin_or_self": {
+    "id": "P-32",
+    "description": "After initialization, an account's membership in any role changes only when the caller holds `DEFAULT_ADMIN_ROLE`, or when the account itself renounces its own role.",
+    "rules": [
+      "membership_change_requires_admin",
+      "renunciation_changes_only_own_role"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "the caller holds `DEFAULT_ADMIN_ROLE`",
+        "rules": [
+          "membership_change_requires_admin",
+          "renunciation_changes_only_own_role"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "the account itself renounces its own role",
+        "rules": [
+          "renunciation_changes_only_own_role"
+        ]
+      }
+    ],
+    "rule_status": {
+      "membership_change_requires_admin": "verified",
+      "renunciation_changes_only_own_role": "verified"
+    },
+    "required_invariants": {
+      "membership_change_requires_admin": [
+        "roles-and-configuration.spec:role_admin_is_default"
+      ]
+    },
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/dcf928d2f8f940a1b0b21abdabe31537",
+        "iteration": 1,
+        "rules": {
+          "membership_change_requires_admin": {
+            "VERIFIED": 99,
+            "VIOLATED": 3,
+            "SANITY_FAILED": 1
+          },
+          "renunciation_changes_only_own_role": {
+            "VERIFIED": 1
+          }
+        }
+      }
+    ],
+    "final_status": "verified"
+  },
+  "partially_trusted_roles_never_left_empty": {
+    "id": "P-40",
+    "description": "For `OPERATOR_ROLE` and `UNPAUSER_ROLE`: no call by an account without `DEFAULT_ADMIN_ROLE` lowers the role's member count from at least one to zero.",
+    "rules": [
+      "critical_role_remains_staffed"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "For `OPERATOR_ROLE` and `UNPAUSER_ROLE`: no call by an account without `DEFAULT_ADMIN_ROLE` lowers the role's member count from at least one to zero.",
+        "rules": [
+          "critical_role_remains_staffed"
+        ]
+      }
+    ],
+    "rule_status": {
+      "critical_role_remains_staffed": "violated"
+    },
+    "required_invariants": {
+      "critical_role_remains_staffed": [
+        "roles-and-configuration.spec:role_admin_is_default"
+      ]
+    },
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/dcf928d2f8f940a1b0b21abdabe31537",
+        "iteration": 1,
+        "rules": {
+          "critical_role_remains_staffed": {
+            "VERIFIED": 93,
+            "VIOLATED": 6,
+            "SANITY_FAILED": 5
+          }
+        }
+      }
+    ],
+    "final_status": "violated"
+  }
+}

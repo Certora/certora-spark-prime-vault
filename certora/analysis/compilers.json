@@ -1,0 +1,8 @@
+{
+  "source": "resolved plan (forge compiler resolve --json)",
+  "versions": ["0.8.34"],
+  "closure_versions": ["0.8.34"],
+  "alias_dir": "/Users/liliancariou/bin",
+  "aliases": {"solc8.34": "0.8.34"},
+  "binary_sources": {"solc8.34": "/Users/liliancariou/.solc-select/artifacts/solc-0.8.34/solc-0.8.34"}
+}

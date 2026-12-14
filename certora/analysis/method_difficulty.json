@@ -1,0 +1,6 @@
+{
+  "source": "autosetup sanity job https://prover.certora.com/output/7508195/345a8618d6584e5f86ec5cc9a144b906",
+  "note": "The whole sanity job over 105 method instances took 24.4 s, so no method instance is near the 20-30 s hard threshold. No method is selected and no difficulty summary is written.",
+  "methods": [],
+  "selected": []
+}

@@ -1,0 +1,7 @@
+{
+  "component": {
+    "name": "Account status",
+    "description": "Tracks eligibility for entry, holdings transfers and direct or deferred delivery."
+  },
+  "properties": []
+}

@@ -1,0 +1,7 @@
+{
+  "component": {
+    "name": "Initialization and upgrades",
+    "description": "Establishes an initialized vault proxy and controls its UUPS implementation."
+  },
+  "properties": []
+}

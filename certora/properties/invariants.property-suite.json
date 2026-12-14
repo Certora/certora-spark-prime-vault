@@ -1,0 +1,62 @@
+{
+  "component": {
+    "name": "Structural invariants",
+    "description": "Ledger, queue, liquidity and configuration constraints on the initialized vault."
+  },
+  "properties": [
+    {
+      "id": "total_supply_equals_sum_of_balances",
+      "sort": "invariant",
+      "description": "`totalSupply` equals the sum of `balanceOf` over all accounts.",
+      "source": "user"
+    },
+    {
+      "id": "vault_balance_equals_pending_redeem_shares",
+      "sort": "invariant",
+      "description": "`balanceOf[vault]` equals `pendingRedeemShares`.",
+      "source": "user"
+    },
+    {
+      "id": "pending_deposit_total_matches_queue",
+      "sort": "invariant",
+      "description": "`pendingDepositSavingsShares` equals the sum of unfilled shares of deposit entries at index \u2265 `processedDepositCount`.",
+      "source": "user"
+    },
+    {
+      "id": "pending_cancellation_total_matches_queue",
+      "sort": "invariant",
+      "description": "`pendingCancelledDepositSavingsShares` equals the sum of unfilled shares of cancellation entries at index \u2265 `processedDepositCancellationCount`.",
+      "source": "user"
+    },
+    {
+      "id": "pending_redeem_total_matches_queue",
+      "sort": "invariant",
+      "description": "`pendingRedeemShares` equals the sum of unfilled shares of redeem entries at index \u2265 `processedRedeemCount`.",
+      "source": "user"
+    },
+    {
+      "id": "total_claimable_equals_sum_of_claimable",
+      "sort": "invariant",
+      "description": "`totalClaimable` equals the sum of `claimableAssetsOf` over all accounts.",
+      "source": "user"
+    },
+    {
+      "id": "claimable_assets_are_backed",
+      "sort": "invariant",
+      "description": "The vault's asset balance is at least `totalClaimable`.",
+      "source": "user"
+    },
+    {
+      "id": "processed_entries_are_empty_and_heads_in_range",
+      "sort": "invariant",
+      "description": "In each queue, the head counter is at most the queue length, and every entry below it has zero shares.",
+      "source": "user"
+    },
+    {
+      "id": "rate_state_is_sane",
+      "sort": "invariant",
+      "description": "`RAY \u2264 minVSR \u2264 maxVSR \u2264 MAX_VSR`, `RAY \u2264 vsr \u2264 MAX_VSR`, and both fee rates are at most `MAX_REDEEM_FEE`. The live `vsr` need not be inside the live bounds, and the live fee need not be at most the live maximum.",
+      "source": "user"
+    }
+  ]
+}

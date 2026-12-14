@@ -1,0 +1,35 @@
+{
+  "total_supply_equals_sum_of_balances": [
+    "total_supply_equals_sum_of_balances"
+  ],
+  "vault_balance_equals_pending_redeem_shares": [
+    "vault_balance_equals_pending_redeem_shares"
+  ],
+  "pending_deposit_total_matches_queue": [
+    "pending_deposit_total_matches_queue",
+    "deposit_units_only_in_pending_range"
+  ],
+  "pending_cancellation_total_matches_queue": [
+    "pending_cancellation_total_matches_queue",
+    "cancellation_units_only_in_pending_range"
+  ],
+  "pending_redeem_total_matches_queue": [
+    "pending_redeem_total_matches_queue",
+    "redeem_units_only_in_pending_range"
+  ],
+  "total_claimable_equals_sum_of_claimable": [
+    "total_claimable_equals_sum_of_claimable"
+  ],
+  "claimable_assets_are_backed": [
+    "claimable_assets_are_backed"
+  ],
+  "processed_entries_are_empty_and_heads_in_range": [
+    "deposit_units_only_in_pending_range",
+    "cancellation_units_only_in_pending_range",
+    "redeem_units_only_in_pending_range",
+    "heads_within_queue_lengths"
+  ],
+  "rate_state_is_sane": [
+    "rate_state_is_sane"
+  ]
+}

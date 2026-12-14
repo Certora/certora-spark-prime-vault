@@ -1,0 +1,1369 @@
+[
+  {
+    "id": "P-01",
+    "title": "total_supply_equals_sum_of_balances",
+    "sort": "invariant",
+    "description": "`totalSupply` equals the sum of `balanceOf` over all accounts.",
+    "rank": null,
+    "priority": "P1",
+    "status": "RE-CHECK",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 144
+    },
+    "generator_component": null,
+    "source_component": "ERC-20",
+    "component": "invariants",
+    "related_components": [
+      "Share ledger and permit"
+    ],
+    "harmed_if_false": "Holders, solvency",
+    "property_class": "conservation",
+    "references": "I-1; base for P-10, P-13, P-33",
+    "dropped": null
+  },
+  {
+    "id": "P-02",
+    "title": "vault_balance_equals_pending_redeem_shares",
+    "sort": "invariant",
+    "description": "`balanceOf[vault]` equals `pendingRedeemShares`.",
+    "rank": null,
+    "priority": "P1",
+    "status": "RE-CHECK",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 145
+    },
+    "generator_component": null,
+    "source_component": "redeem queue",
+    "component": "invariants",
+    "related_components": [
+      "Redemptions and fees",
+      "Share ledger and permit"
+    ],
+    "harmed_if_false": "Queued redeemers",
+    "property_class": "conservation",
+    "references": "I-2; base for P-19, P-24",
+    "dropped": null
+  },
+  {
+    "id": "P-03",
+    "title": "pending_deposit_total_matches_queue",
+    "sort": "invariant",
+    "description": "`pendingDepositSavingsShares` equals the sum of unfilled shares of deposit entries at index \u2265 `processedDepositCount`.",
+    "rank": null,
+    "priority": "P1",
+    "status": "RE-CHECK",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 146
+    },
+    "generator_component": null,
+    "source_component": "deposit queue",
+    "component": "invariants",
+    "related_components": [
+      "Deposits"
+    ],
+    "harmed_if_false": "Queued depositors",
+    "property_class": "conservation",
+    "references": "I-3; base for P-10, P-11, P-23",
+    "dropped": null
+  },
+  {
+    "id": "P-04",
+    "title": "pending_cancellation_total_matches_queue",
+    "sort": "invariant",
+    "description": "`pendingCancelledDepositSavingsShares` equals the sum of unfilled shares of cancellation entries at index \u2265 `processedDepositCancellationCount`.",
+    "rank": null,
+    "priority": "P1",
+    "status": "RE-CHECK",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 147
+    },
+    "generator_component": null,
+    "source_component": "cancellation queue",
+    "component": "invariants",
+    "related_components": [
+      "Deposit cancellations"
+    ],
+    "harmed_if_false": "Cancellers",
+    "property_class": "conservation",
+    "references": "I-4; base for P-10, P-11, P-25",
+    "dropped": null
+  },
+  {
+    "id": "P-05",
+    "title": "pending_redeem_total_matches_queue",
+    "sort": "invariant",
+    "description": "`pendingRedeemShares` equals the sum of unfilled shares of redeem entries at index \u2265 `processedRedeemCount`.",
+    "rank": null,
+    "priority": "P1",
+    "status": "RE-CHECK",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 148
+    },
+    "generator_component": null,
+    "source_component": "redeem queue",
+    "component": "invariants",
+    "related_components": [
+      "Redemptions and fees"
+    ],
+    "harmed_if_false": "Queued redeemers",
+    "property_class": "conservation",
+    "references": "I-5; base for P-19, P-24",
+    "dropped": null
+  },
+  {
+    "id": "P-06",
+    "title": "total_claimable_equals_sum_of_claimable",
+    "sort": "invariant",
+    "description": "`totalClaimable` equals the sum of `claimableAssetsOf` over all accounts.",
+    "rank": null,
+    "priority": "P1",
+    "status": "RE-CHECK",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 149
+    },
+    "generator_component": null,
+    "source_component": "payouts",
+    "component": "invariants",
+    "related_components": [
+      "Payouts and liquidity"
+    ],
+    "harmed_if_false": "Claimants",
+    "property_class": "conservation",
+    "references": "I-6; base for P-07, P-10",
+    "dropped": null
+  },
+  {
+    "id": "P-07",
+    "title": "claimable_assets_are_backed",
+    "sort": "invariant",
+    "description": "The vault's asset balance is at least `totalClaimable`.",
+    "rank": null,
+    "priority": "P1",
+    "status": "RE-CHECK",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 150
+    },
+    "generator_component": null,
+    "source_component": "payouts",
+    "component": "invariants",
+    "related_components": [
+      "Payouts and liquidity"
+    ],
+    "harmed_if_false": "Claimants: `claim` reverts",
+    "property_class": "conservation",
+    "references": "I-7; base for P-26",
+    "dropped": null
+  },
+  {
+    "id": "P-08",
+    "title": "processed_entries_are_empty_and_heads_in_range",
+    "sort": "invariant",
+    "description": "In each queue, the head counter is at most the queue length, and every entry below it has zero shares.",
+    "rank": null,
+    "priority": "P2",
+    "status": "RE-CHECK",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 151
+    },
+    "generator_component": null,
+    "source_component": "queues",
+    "component": "invariants",
+    "related_components": [
+      "Deposits",
+      "Deposit cancellations",
+      "Redemptions and fees"
+    ],
+    "harmed_if_false": "All queued users",
+    "property_class": "conservation",
+    "references": "I-8; base for P-17, P-31",
+    "dropped": null
+  },
+  {
+    "id": "P-09",
+    "title": "rate_state_is_sane",
+    "sort": "invariant",
+    "description": "`RAY \u2264 minVSR \u2264 maxVSR \u2264 MAX_VSR`, `RAY \u2264 vsr \u2264 MAX_VSR`, and both fee rates are at most `MAX_REDEEM_FEE`. The live `vsr` need not be inside the live bounds, and the live fee need not be at most the live maximum.",
+    "rank": null,
+    "priority": "P2",
+    "status": "RE-CHECK",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 152
+    },
+    "generator_component": null,
+    "source_component": "rate",
+    "component": "invariants",
+    "related_components": [
+      "Rate and impairment",
+      "Roles and configuration",
+      "Redemptions and fees"
+    ],
+    "harmed_if_false": "Holders (a falling accumulator); redeemers (a fee above 1%)",
+    "property_class": "staleness",
+    "references": "I-12, I-13, I-14, D-1, D-2; base for P-18 and the `_rpow` summary",
+    "dropped": null
+  },
+  {
+    "id": "P-10",
+    "title": "net_backing_margin_never_decreases_within_block",
+    "sort": "safety_property",
+    "description": "Inside one block, for every vault method except `take` (and `upgradeToAndCall`), the net backing margin after the call is at least the margin before the call.",
+    "rank": null,
+    "priority": "P1",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 153
+    },
+    "generator_component": null,
+    "source_component": "all",
+    "component": "Payouts and liquidity",
+    "related_components": [
+      "Deposits",
+      "Deposit cancellations",
+      "Redemptions and fees",
+      "Rate and impairment",
+      "Share ledger and permit"
+    ],
+    "harmed_if_false": "Holders and all creditors: value leaves the vault",
+    "property_class": "conservation",
+    "references": "TS-1; I-26, T-12; [ANA Q.4 item 13]",
+    "dropped": null
+  },
+  {
+    "id": "P-11",
+    "title": "free_backing_reduced_only_by_take_and_redeem_fills",
+    "sort": "safety_property",
+    "description": "No vault method other than `take` and `processPendingRedeems` lowers the free backing (signed).",
+    "rank": null,
+    "priority": "P1",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 154
+    },
+    "generator_component": null,
+    "source_component": "liquidity",
+    "component": "Payouts and liquidity",
+    "related_components": [
+      "Deposits",
+      "Deposit cancellations",
+      "Redemptions and fees"
+    ],
+    "harmed_if_false": "Queued depositors and cancellers: backing leaves by an undocumented path",
+    "property_class": "conservation",
+    "references": "TS-2; I-27, D-6; [ANA \u00a77 item 1]",
+    "dropped": null
+  },
+  {
+    "id": "P-12",
+    "title": "deposit_redeem_round_trip_creates_no_value",
+    "sort": "attack_vector",
+    "description": "Start: user U has no pending request and no claimable assets. In one block: U `requestDeposit(a)`; operator `processPendingDeposits`; U `requestRedeem` of the shares just minted to U; operator `processPendingRedeems`. Then U's asset balance plus claimable assets is at most U's asset balance at the start.",
+    "rank": null,
+    "priority": "P2",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 155
+    },
+    "generator_component": null,
+    "source_component": "deposit and redeem queues",
+    "component": "Redemptions and fees",
+    "related_components": [
+      "Deposits",
+      "Payouts and liquidity"
+    ],
+    "harmed_if_false": "Holders, vault: value extracted by a sequence",
+    "property_class": "conservation",
+    "references": "TS-1; A-4, A-11, A-12; strict",
+    "dropped": null
+  },
+  {
+    "id": "P-13",
+    "title": "shares_leave_only_with_owner_consent",
+    "sort": "safety_property",
+    "description": "For every vault method and every account `a` other than the vault: if `balanceOf[a]` falls, the caller is `a`, or the caller's allowance from `a` before the call was at least the decrease.",
+    "rank": null,
+    "priority": "P1",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 156
+    },
+    "generator_component": null,
+    "source_component": "ERC-20",
+    "component": "Share ledger and permit",
+    "related_components": [],
+    "harmed_if_false": "Holders",
+    "property_class": "attacker",
+    "references": "TS-17; I-23",
+    "dropped": null
+  },
+  {
+    "id": "P-14",
+    "title": "payouts_reach_only_request_owners",
+    "sort": "safety_property",
+    "description": "In `processPendingDepositCancellations` and `processPendingRedeems`, the asset balance of an account other than the vault and the savings vault, and the claimable balance of any account, rise only if that account owns a request filled in the call.",
+    "rank": null,
+    "priority": "P1",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 157
+    },
+    "generator_component": null,
+    "source_component": "payouts",
+    "component": "Payouts and liquidity",
+    "related_components": [
+      "Deposit cancellations",
+      "Redemptions and fees"
+    ],
+    "harmed_if_false": "Request owners: a payout redirected",
+    "property_class": "conservation",
+    "references": "TS-3; I-11",
+    "dropped": null
+  },
+  {
+    "id": "P-15",
+    "title": "cancellation_request_keeps_deposit_owner",
+    "sort": "safety_property",
+    "description": "For every caller, including `OPERATOR_ROLE` and an operator that owns the request, the cancellation entry created by `requestDepositCancellation(id, s)` has the owner of deposit request `id`.",
+    "rank": null,
+    "priority": "P1",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 158
+    },
+    "generator_component": null,
+    "source_component": "cancellation queue",
+    "component": "Deposit cancellations",
+    "related_components": [
+      "Deposits"
+    ],
+    "harmed_if_false": "Queued depositors: a forced cancellation redirects the refund",
+    "property_class": "conservation",
+    "references": "TS-3; I-11, D-13",
+    "dropped": null
+  },
+  {
+    "id": "P-16",
+    "title": "request_owner_is_immutable",
+    "sort": "safety_property",
+    "description": "For every method, every queue and every entry with nonzero unfilled shares before and after the call, its owner is the same before and after.",
+    "rank": null,
+    "priority": "P1",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 159
+    },
+    "generator_component": null,
+    "source_component": "queues",
+    "component": "Deposits",
+    "related_components": [
+      "Deposit cancellations",
+      "Redemptions and fees"
+    ],
+    "harmed_if_false": "Request owners: the claim is reassigned",
+    "property_class": "conservation",
+    "references": "TS-3; I-11",
+    "dropped": null
+  },
+  {
+    "id": "P-17",
+    "title": "request_shares_never_increase",
+    "sort": "safety_property",
+    "description": "For every method, every queue and every index below the queue length before the call, the entry's unfilled shares do not increase.",
+    "rank": null,
+    "priority": "P1",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 160
+    },
+    "generator_component": null,
+    "source_component": "queues",
+    "component": "Deposits",
+    "related_components": [
+      "Deposit cancellations",
+      "Redemptions and fees"
+    ],
+    "harmed_if_false": "Other claimants: a claim grows without funding, or is paid twice",
+    "property_class": "going-first",
+    "references": "TS-8; I-10",
+    "dropped": null
+  },
+  {
+    "id": "P-18",
+    "title": "same_block_price_moves_only_by_impair",
+    "sort": "attack_vector",
+    "description": "Inside one block, for every vault method except `impair` (and `upgradeToAndCall`), `nowChi()` is the same before and after the call. This includes `drip` and `setVSR`.",
+    "rank": null,
+    "priority": "P1",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 161
+    },
+    "generator_component": null,
+    "source_component": "rate",
+    "component": "Rate and impairment",
+    "related_components": [],
+    "harmed_if_false": "Holders and fill counterparties: an unprivileged or back-dated price move",
+    "property_class": "staleness",
+    "references": "TS-18; I-19",
+    "dropped": null
+  },
+  {
+    "id": "P-19",
+    "title": "redeem_fill_burns_exactly_filled_shares",
+    "sort": "safety_property",
+    "description": "In `processPendingRedeems`, the decrease of `totalSupply` equals the decrease of `pendingRedeemShares`. So no fee is taken at fill time, and a fee change after the request does not touch it.",
+    "rank": null,
+    "priority": "P2",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 162
+    },
+    "generator_component": null,
+    "source_component": "redeem queue, fee",
+    "component": "Redemptions and fees",
+    "related_components": [
+      "Share ledger and permit"
+    ],
+    "harmed_if_false": "Queued redeemers: a second fee",
+    "property_class": "fees",
+    "references": "TS-19; D-14; [FIND Appendix A, L-04]",
+    "dropped": null
+  },
+  {
+    "id": "P-20",
+    "title": "queued_redeemer_bears_impairment_like_holder",
+    "sort": "safety_property",
+    "description": "Start: not paused, `redeemFeeRate == 0`, enough liquidity, holder R with `s` shares, all steps in one block. Run A: R `requestRedeem(s)`; `pause`; `impair(L)`; `unpause`; `processPendingRedeems`. Run B: `pause`; `impair(L)`; `unpause`; R `requestRedeem(s)`; `processPendingRedeems`. R's proceeds (direct plus claimable) are equal in both runs.",
+    "rank": null,
+    "priority": "P2",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 163
+    },
+    "generator_component": null,
+    "source_component": "redeem queue, impairment",
+    "component": "Redemptions and fees",
+    "related_components": [
+      "Rate and impairment",
+      "Payouts and liquidity"
+    ],
+    "harmed_if_false": "Other holders, if escrow escapes the write-down; R, if escrow bears more",
+    "property_class": "value-over-time",
+    "references": "TS-6; D-10; strict",
+    "dropped": null
+  },
+  {
+    "id": "P-21",
+    "title": "split_deposit_fill_never_mints_more",
+    "sort": "attack_vector",
+    "description": "From the same state and block: if one `processPendingDeposits` call fills `x` savings shares of the head request, and instead two calls fill `x1` then `x2` with `x1 + x2 = x`, the two calls mint the owner no more vault shares in total than the one call.",
+    "rank": null,
+    "priority": "P2",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 164
+    },
+    "generator_component": null,
+    "source_component": "deposit queue",
+    "component": "Deposits",
+    "related_components": [],
+    "harmed_if_false": "Holders: rounding gained by splitting",
+    "property_class": "rounding",
+    "references": "TS-9; T-11, A-12",
+    "dropped": null
+  },
+  {
+    "id": "P-22",
+    "title": "split_redeem_fill_never_pays_more",
+    "sort": "attack_vector",
+    "description": "From the same state and block: if one `processPendingRedeems` call burns `x` shares of the head request, and instead two calls burn `x1` then `x2` with `x1 + x2 = x`, the two calls pay the owner no more assets (direct plus claimable) in total than the one call.",
+    "rank": null,
+    "priority": "P2",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 165
+    },
+    "generator_component": null,
+    "source_component": "redeem queue",
+    "component": "Redemptions and fees",
+    "related_components": [
+      "Payouts and liquidity"
+    ],
+    "harmed_if_false": "Holders, vault: rounding gained by splitting",
+    "property_class": "rounding",
+    "references": "TS-9; T-11, A-10, A-12",
+    "dropped": null
+  },
+  {
+    "id": "P-23",
+    "title": "deposit_processing_makes_progress",
+    "sort": "safety_property",
+    "description": "`processPendingDeposits(m, n)` by `OPERATOR_ROLE` does not revert, and raises `processedDepositCount` or lowers the head entry's unfilled shares, when: not paused; `m \u2265 1`; `n \u2265 1`; a pending entry exists; every non-cancelled entry among the first `n` pending entries has a `REGISTERED` owner; `nowChi() > 0`; `savings.convertToShares(convertToAssets(availableCapacity())) \u2265 1`; `drip()` does not revert; A-16 holds.",
+    "rank": null,
+    "priority": "P2",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 166
+    },
+    "generator_component": null,
+    "source_component": "deposit queue",
+    "component": "Deposits",
+    "related_components": [
+      "Account status"
+    ],
+    "harmed_if_false": "All queued depositors",
+    "property_class": "blocking",
+    "references": "TS-14; D-4 kept as a condition",
+    "dropped": null
+  },
+  {
+    "id": "P-24",
+    "title": "redeem_processing_makes_progress",
+    "sort": "safety_property",
+    "description": "`processPendingRedeems(m, n)` by `OPERATOR_ROLE` does not revert, and raises `processedRedeemCount` or lowers the head entry's unfilled shares, when: not paused; `m \u2265 1`; `n \u2265 1`; a pending entry exists; `nowChi() > 0`; `convertToShares(availableLiquidAssets()) \u2265 1`; `drip()` does not revert; A-16 holds. This holds when the asset transfer to the head owner reverts, when the head has zero net shares (fee-only entry), and when a fill rounds to zero savings shares.",
+    "rank": null,
+    "priority": "P2",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 167
+    },
+    "generator_component": null,
+    "source_component": "redeem queue",
+    "component": "Redemptions and fees",
+    "related_components": [
+      "Payouts and liquidity"
+    ],
+    "harmed_if_false": "All queued redeemers",
+    "property_class": "blocking",
+    "references": "TS-12, TS-14; A-2, A-3, A-10",
+    "dropped": null
+  },
+  {
+    "id": "P-25",
+    "title": "cancellation_processing_makes_progress",
+    "sort": "safety_property",
+    "description": "`processPendingDepositCancellations(m, n)` by `OPERATOR_ROLE` does not revert, and raises `processedDepositCancellationCount` or lowers the head entry's unfilled shares, when: `m \u2265 1`; `n \u2265 1`; a pending entry exists; `savings.maxRedeem(vault) \u2265 1`; `drip()` does not revert. This holds paused or not, for every `chi` including zero, and when the asset transfer to the head owner reverts.",
+    "rank": null,
+    "priority": "P2",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 168
+    },
+    "generator_component": null,
+    "source_component": "cancellation queue",
+    "component": "Deposit cancellations",
+    "related_components": [
+      "Payouts and liquidity"
+    ],
+    "harmed_if_false": "Cancellers",
+    "property_class": "blocking",
+    "references": "TS-11, TS-12, TS-14; A-2, A-3, A-10, D-12",
+    "dropped": null
+  },
+  {
+    "id": "P-26",
+    "title": "blocked_receiver_cannot_block_payout_queues",
+    "sort": "attack_vector",
+    "description": "For each of `processPendingDepositCancellations` and `processPendingRedeems`: from the same state, if the call succeeds when asset transfers to account X succeed, it also succeeds when asset transfers to X revert. X is neither the vault nor the savings vault.",
+    "rank": null,
+    "priority": "P2",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 169
+    },
+    "generator_component": null,
+    "source_component": "payouts",
+    "component": "Payouts and liquidity",
+    "related_components": [
+      "Deposit cancellations",
+      "Redemptions and fees"
+    ],
+    "harmed_if_false": "Every canceller or redeemer behind X",
+    "property_class": "blocking",
+    "references": "TS-12; A-10; [ANA Q.2 item 11]; [FIND Appendix A, L-09]",
+    "dropped": null
+  },
+  {
+    "id": "P-27",
+    "title": "unprivileged_call_cannot_block_processing",
+    "sort": "attack_vector",
+    "description": "For each of the three `process*` functions: if the call with given arguments succeeds from a state with `nowChi() > 0`, it also succeeds, in the same block, after any single call made by an account that holds no role. A-16 holds.",
+    "rank": null,
+    "priority": "P2",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 170
+    },
+    "generator_component": null,
+    "source_component": "queues",
+    "component": "Deposits",
+    "related_components": [
+      "Deposit cancellations",
+      "Redemptions and fees"
+    ],
+    "harmed_if_false": "Every queued claimant: griefing by a user",
+    "property_class": "blocking",
+    "references": "TS-13; does not cover a status change by the warden (D-4)",
+    "dropped": null
+  },
+  {
+    "id": "P-28",
+    "title": "registered_owner_can_always_cancel_own_deposit",
+    "sort": "safety_property",
+    "description": "`requestDepositCancellation(id, s)` does not revert when: the caller owns pending deposit request `id`; the caller is `REGISTERED`; the request has `u > 0` unfilled savings shares; and `s == u`, or `minDepositCancellation \u2264 s < u`; queue length and pending sums do not overflow. This holds paused or not, and for every `chi` including zero.",
+    "rank": null,
+    "priority": "P2",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 171
+    },
+    "generator_component": null,
+    "source_component": "cancellation queue",
+    "component": "Deposit cancellations",
+    "related_components": [],
+    "harmed_if_false": "Queued depositor: no exit",
+    "property_class": "blocking",
+    "references": "TS-15; D-12; Q-5; [ANA Q.4 item 15]",
+    "dropped": null
+  },
+  {
+    "id": "P-29",
+    "title": "operator_can_unblock_deposit_queue",
+    "sort": "safety_property",
+    "description": "Start: not paused; the head deposit request has nonzero shares and an owner that is not `REGISTERED`. Step 1: an operator cancels the head in full. Step 2: an operator calls `processPendingDeposits(0, 1)`. Step 2 does not revert when `drip()` does not revert and A-16 holds, and `processedDepositCount` rises by one.",
+    "rank": null,
+    "priority": "P2",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 172
+    },
+    "generator_component": null,
+    "source_component": "deposit queue",
+    "component": "Deposits",
+    "related_components": [
+      "Deposit cancellations"
+    ],
+    "harmed_if_false": "Queued depositors behind the blocked head",
+    "property_class": "blocking",
+    "references": "TS-15; D-4, D-13, D-15; [ANA \u00a74.1]",
+    "dropped": null
+  },
+  {
+    "id": "P-30",
+    "title": "full_impairment_keeps_exits_open",
+    "sort": "safety_property",
+    "description": "For `claim`, `transfer`, `transferFrom`, `requestDepositCancellation` and `processPendingDepositCancellations`: if the call succeeds from a state with `chi > 0`, the same call succeeds from the state that differs only by `chi == 0`.",
+    "rank": null,
+    "priority": "P2",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 173
+    },
+    "generator_component": null,
+    "source_component": "impairment, lifecycle",
+    "component": "Rate and impairment",
+    "related_components": [
+      "Payouts and liquidity",
+      "Share ledger and permit",
+      "Deposit cancellations"
+    ],
+    "harmed_if_false": "Depositors, cancellers, claimants, holders: exits stop after a loss they do not bear",
+    "property_class": "lifecycle",
+    "references": "TS-11; D-8, D-10; `design.md` \u00a78 `chi == 0` group",
+    "dropped": null
+  },
+  {
+    "id": "P-31",
+    "title": "queue_heads_and_lengths_never_decrease",
+    "sort": "safety_property",
+    "description": "No vault method decreases `processedDepositCount`, `processedDepositCancellationCount`, `processedRedeemCount`, or the length of any of the three queues.",
+    "rank": null,
+    "priority": "P2",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 174
+    },
+    "generator_component": null,
+    "source_component": "queues",
+    "component": "Deposits",
+    "related_components": [
+      "Deposit cancellations",
+      "Redemptions and fees"
+    ],
+    "harmed_if_false": "Earlier requesters: re-processing (double mint or payout) or overwritten entries",
+    "property_class": "going-first",
+    "references": "TS-8; I-9; [ANA \u00a77 item 4]",
+    "dropped": null
+  },
+  {
+    "id": "P-32",
+    "title": "role_membership_changes_only_by_admin_or_self",
+    "sort": "safety_property",
+    "description": "After initialization, an account's membership in any role changes only when the caller holds `DEFAULT_ADMIN_ROLE`, or when the account itself renounces its own role.",
+    "rank": null,
+    "priority": "P1",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 175
+    },
+    "generator_component": null,
+    "source_component": "roles",
+    "component": "Roles and configuration",
+    "related_components": [
+      "Initialization and upgrades"
+    ],
+    "harmed_if_false": "Everyone: a stolen role, or the operator removed so that every exit stalls",
+    "property_class": "attacker",
+    "references": "TS-16; [ANA \u00a74.5]; [FIND Appendix A, M-02]",
+    "dropped": null
+  },
+  {
+    "id": "P-33",
+    "title": "self_transfer_changes_nothing",
+    "sort": "safety_property",
+    "description": "A successful `transfer` or `transferFrom` whose sender and receiver are the same account leaves that account's balance and `totalSupply` unchanged.",
+    "rank": null,
+    "priority": "P2",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 176
+    },
+    "generator_component": null,
+    "source_component": "ERC-20",
+    "component": "Share ledger and permit",
+    "related_components": [],
+    "harmed_if_false": "Holders: a balance grows from nothing",
+    "property_class": "two-roles",
+    "references": "TS-20; I-1",
+    "dropped": null
+  },
+  {
+    "id": "P-34",
+    "title": "eoa_permit_binds_signed_terms",
+    "sort": "safety_property",
+    "description": "From the same state, two successful signature-bytes `permit` calls for the same owner without code and the same signature bytes have the same spender, value and deadline. A successful `permit` raises the owner's nonce by exactly one.",
+    "rank": null,
+    "priority": "P3",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 177
+    },
+    "generator_component": null,
+    "source_component": "permit",
+    "component": "Share ledger and permit",
+    "related_components": [],
+    "harmed_if_false": "Permit signer: allowance reused for other terms",
+    "property_class": "attacker",
+    "references": "TS-17; [ANA \u00a74.1]; [FIND Appendix A, L-12]",
+    "dropped": null
+  },
+  {
+    "id": "P-35",
+    "title": "contract_owner_permit_requires_magic_value",
+    "sort": "safety_property",
+    "description": "For an owner with code, `permit` succeeds only if the owner's `isValidSignature` static call succeeds and returns at least 32 bytes that decode to the ERC-1271 magic value.",
+    "rank": null,
+    "priority": "P3",
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 178
+    },
+    "generator_component": null,
+    "source_component": "permit",
+    "component": "Share ledger and permit",
+    "related_components": [],
+    "harmed_if_false": "Contract owner: an allowance it did not approve",
+    "property_class": "attacker",
+    "references": "TS-17; [NatSpec 750]; [ANA \u00a74.1]",
+    "dropped": null
+  },
+  {
+    "id": "P-36",
+    "title": "self_funded_exit_does_not_shift_impairment",
+    "sort": "attack_vector",
+    "description": "Start: not paused; free backing \u2264 0; holder M is `REGISTERED`, holds no role, and has balance \u2265 `r` \u2265 `minRedeem`; H is another holder that takes no action; operator, pauser and loss manager are distinct honest callers; all steps in one block; `L` is admissible in both runs. Run A: M `requestRedeem(r)`; `pause`; `impair(L)`. Run B: M `requestRedeem(r)`; M `requestDeposit(a)`; operator `processPendingRedeems`; `pause`; `impair(L)`. H's asset value `convertToAssets(balanceOf(H))` after B is at least H's asset value after A, minus the T-5 bound.",
+    "rank": null,
+    "priority": "P1",
+    "status": "KNOWN-VIOLATION",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 179
+    },
+    "generator_component": null,
+    "source_component": "redeem queue, impairment",
+    "component": "Redemptions and fees",
+    "related_components": [
+      "Rate and impairment",
+      "Deposits",
+      "Payouts and liquidity"
+    ],
+    "harmed_if_false": "Remaining holders: they absorb M's part of the loss",
+    "property_class": "going-first",
+    "references": "TS-4, TS-7; SPK-01 (PLB-01), F01; Q-8; T-5",
+    "dropped": null
+  },
+  {
+    "id": "P-37",
+    "title": "deposit_filled_before_impair_bears_no_prior_loss",
+    "sort": "attack_vector",
+    "description": "Start: not paused; a non-cancelled deposit request of `REGISTERED` owner E is at the head; capacity is free; `L` is admissible in both runs. Run A: `processPendingDeposits`; `pause`; `impair(L)`. Run B: `pause`; `impair(L)`; `unpause`; `processPendingDeposits` with the same arguments. E's share value at the end of A is at least E's share value at the end of B, minus the T-2 and T-5 bounds.",
+    "rank": null,
+    "priority": "P2",
+    "status": "KNOWN-VIOLATION",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 180
+    },
+    "generator_component": null,
+    "source_component": "deposit queue, impairment",
+    "component": "Deposits",
+    "related_components": [
+      "Rate and impairment"
+    ],
+    "harmed_if_false": "Queued depositor: she absorbs a loss that predates her fill",
+    "property_class": "value-over-time",
+    "references": "TS-5; [FIND Appendix A, L-17] (CS SC7); README 36; Q-8",
+    "dropped": null
+  },
+  {
+    "id": "P-38",
+    "title": "transfer_from_requires_allowance_for_any_amount",
+    "sort": "attack_vector",
+    "description": "`transferFrom(from, to, amount)` reverts when the caller is not `from` and `allowance[from][caller]` is zero, for every amount including zero and for every `from` including `address(0)`.",
+    "rank": null,
+    "priority": "P2",
+    "status": "KNOWN-VIOLATION",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 181
+    },
+    "generator_component": null,
+    "source_component": "ERC-20",
+    "component": "Share ledger and permit",
+    "related_components": [],
+    "harmed_if_false": "Accounts named as `from` (spoofed transfers); off-chain consumers of the token's history",
+    "property_class": "attacker",
+    "references": "TS-17; SPK-02; Q-7. Expected to fail at amount zero",
+    "dropped": null
+  },
+  {
+    "id": "P-39",
+    "title": "new_requests_have_nonzero_shares",
+    "sort": "safety_property",
+    "description": "Every entry appended by `requestDeposit`, `requestDepositCancellation` or `requestRedeem` has nonzero shares.",
+    "rank": null,
+    "priority": "P3",
+    "status": "KNOWN-VIOLATION",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 182
+    },
+    "generator_component": null,
+    "source_component": "queues",
+    "component": "Deposits",
+    "related_components": [
+      "Deposit cancellations",
+      "Redemptions and fees"
+    ],
+    "harmed_if_false": "Requester: dust paid with no claim",
+    "property_class": "empty-dust",
+    "references": "TS-10; Q-10; [FIND Appendix A, C10]. Expected to fail for deposits (if the savings model can mint zero) and for redeems (one share, nonzero fee). Expected to hold for cancellations",
+    "dropped": null
+  },
+  {
+    "id": "P-40",
+    "title": "partially_trusted_roles_never_left_empty",
+    "sort": "safety_property",
+    "description": "For `OPERATOR_ROLE` and `UNPAUSER_ROLE`: no call by an account without `DEFAULT_ADMIN_ROLE` lowers the role's member count from at least one to zero.",
+    "rank": null,
+    "priority": "P3",
+    "status": "KNOWN-VIOLATION",
+    "source": {
+      "kind": "user_supplied",
+      "path": "threat_model.md",
+      "commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+      "line": 183
+    },
+    "generator_component": null,
+    "source_component": "roles",
+    "component": "Roles and configuration",
+    "related_components": [
+      "Deposit cancellations",
+      "Redemptions and fees",
+      "Deposits"
+    ],
+    "harmed_if_false": "All queued users; holders while paused",
+    "property_class": "attacker",
+    "references": "TS-16; [FIND Appendix A, M-02] (CS \u00a74.1). Expected to fail through `renounceRole`",
+    "dropped": null
+  },
+  {
+    "id": null,
+    "title": "owner_status_never_blocks_or_changes_payout",
+    "sort": "attack_vector",
+    "description": "Take two states that differ only in accountStatusOf[O], where O owns a pending cancellation or redeem entry. If processPendingDepositCancellations(m, n), or processPendingRedeems(m, n) when not paused, succeeds in one state, it succeeds in the other. O's total proceeds (direct plus claimable rise) are equal in both. Queue heads and every other owner's proceeds are identical. (Involves: Payout and claim, Account status (compliance), Deposit cancellation queue, Redeem queue and redeem fee.)",
+    "rank": null,
+    "priority": null,
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "certora/report/autoprover-e6d1c269-report.md"
+    },
+    "generator_component": "Payout and claim",
+    "source_component": "Payout and claim",
+    "component": "Payouts and liquidity",
+    "related_components": [],
+    "harmed_if_false": null,
+    "property_class": null,
+    "references": "AutoProver e6d1c269 drafted, unverified",
+    "dropped": null
+  },
+  {
+    "id": null,
+    "title": "claim_state_settled_before_asset_transfer",
+    "sort": "attack_vector",
+    "description": "In claim(owner), at the moment control reaches the asset transfer to the owner, claimableAssetsOf[owner] is already 0 and totalClaimable is already lower by the paid amount. So a re-entrant claim(owner) or process call during that transfer finds nothing to claim, and the owner's total receipt from one credit never exceeds that credit. (Involves: Payout and claim, Underlying Asset.)",
+    "rank": null,
+    "priority": null,
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "certora/report/autoprover-e6d1c269-report.md"
+    },
+    "generator_component": "Payout and claim",
+    "source_component": "Payout and claim",
+    "component": "Payouts and liquidity",
+    "related_components": [],
+    "harmed_if_false": null,
+    "property_class": null,
+    "references": "AutoProver e6d1c269 drafted, unverified",
+    "dropped": null
+  },
+  {
+    "id": null,
+    "title": "fallback_credits_accumulate_additively",
+    "sort": "safety_property",
+    "description": "Suppose owner O receives fallback credits a1..ak, from several entries, both payout queues, several calls or partial fills. claimableAssetsOf[O] then equals its prior value plus a1+...+ak. An earlier unclaimed credit is never overwritten or reduced. A later claim(O) pays exactly the total. (Involves: Payout and claim, Deposit cancellation queue, Redeem queue and redeem fee.)",
+    "rank": null,
+    "priority": null,
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "certora/report/autoprover-e6d1c269-report.md"
+    },
+    "generator_component": "Payout and claim",
+    "source_component": "Payout and claim",
+    "component": "Payouts and liquidity",
+    "related_components": [],
+    "harmed_if_false": null,
+    "property_class": null,
+    "references": "AutoProver e6d1c269 drafted, unverified",
+    "dropped": null
+  },
+  {
+    "id": null,
+    "title": "failed_claim_keeps_credit",
+    "sort": "safety_property",
+    "description": "If claim(owner) reverts because the asset transfer to the owner reverts, claimableAssetsOf[owner] and totalClaimable are unchanged. Once the block is lifted, claim(owner) succeeds and pays the full recorded amount. (Involves: Payout and claim, Underlying Asset.)",
+    "rank": null,
+    "priority": null,
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "certora/report/autoprover-e6d1c269-report.md"
+    },
+    "generator_component": "Payout and claim",
+    "source_component": "Payout and claim",
+    "component": "Payouts and liquidity",
+    "related_components": [],
+    "harmed_if_false": null,
+    "property_class": null,
+    "references": "AutoProver e6d1c269 drafted, unverified",
+    "dropped": null
+  },
+  {
+    "id": null,
+    "title": "freeze_and_unfreeze_preserve_claim_and_balance",
+    "sort": "safety_property",
+    "description": "setAccountStatus never changes claimableAssetsOf or totalClaimable. Suppose FROZEN account a has claim c > 0 and is set to NONE or REGISTERED. Then claim(a) by any non-FROZEN caller, with the asset transfer to a not blocked, succeeds and pays exactly c plus any credits added in between. a can also transfer its full, unchanged balance. (Involves: Account status (compliance), Payout and claim, ERC-20 token and permit, Warden.)",
+    "rank": null,
+    "priority": null,
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "certora/report/autoprover-e6d1c269-report.md"
+    },
+    "generator_component": "Payout and claim",
+    "source_component": "Payout and claim",
+    "component": "Payouts and liquidity",
+    "related_components": [],
+    "harmed_if_false": null,
+    "property_class": null,
+    "references": "AutoProver e6d1c269 drafted, unverified",
+    "dropped": null
+  },
+  {
+    "id": null,
+    "title": "claims_of_different_owners_commute",
+    "sort": "safety_property",
+    "description": "Take distinct owners O1 and O2 with nonzero claimable balances, neither FROZEN, with transfers to both succeeding. claim(O1) then claim(O2) succeeds exactly when claim(O2) then claim(O1) succeeds, and both orders end in identical states. One owner's claim never makes another's revert. (Involves: Payout and claim, Underlying Asset.)",
+    "rank": null,
+    "priority": null,
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "certora/report/autoprover-e6d1c269-report.md"
+    },
+    "generator_component": "Payout and claim",
+    "source_component": "Payout and claim",
+    "component": "Payouts and liquidity",
+    "related_components": [],
+    "harmed_if_false": null,
+    "property_class": null,
+    "references": "AutoProver e6d1c269 drafted, unverified",
+    "dropped": null
+  },
+  {
+    "id": null,
+    "title": "each_fill_paid_once_and_consumes_savings_shares_once",
+    "sort": "safety_property",
+    "description": "For every fill of a request owned by O in processPendingDepositCancellations or processPendingRedeems, exactly one of two outcomes holds. Either O's asset balance rises by the assets paid and claimableAssetsOf[O] stays unchanged, or O's asset balance stays unchanged and claimableAssetsOf[O] rises by the assets received. The vault's savings-share balance falls by exactly the savings shares computed for that fill. For a redeem fill that amount is savings.convertToShares(convertToAssets(burned)). This holds on both routes: a failed direct attempt consumes no savings shares in addition to the fallback. Over a whole call, the savings-share balance falls by exactly the sum of the per-fill amounts. (Involves: Payout and claim, Redeem queue and redeem fee, Deposit cancellation queue, Savings Vault.)",
+    "rank": null,
+    "priority": null,
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "certora/report/autoprover-e6d1c269-report.md"
+    },
+    "generator_component": "Payout and claim",
+    "source_component": "Payout and claim",
+    "component": "Payouts and liquidity",
+    "related_components": [],
+    "harmed_if_false": null,
+    "property_class": null,
+    "references": "AutoProver e6d1c269 drafted, unverified",
+    "dropped": null
+  },
+  {
+    "id": null,
+    "title": "fallback_credit_equals_vault_asset_inflow",
+    "sort": "safety_property",
+    "description": "In processPendingDepositCancellations and processPendingRedeems, the increase of totalClaimable equals the increase of asset.balanceOf(vault), strictly (T-7). The sum of the claimableAssetsOf increases over the owners of the entries filled in the call equals the same amount. (Involves: Payout and claim, Deposit cancellation queue, Redeem queue and redeem fee, Underlying Asset, Savings Vault.)",
+    "rank": null,
+    "priority": null,
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "certora/report/autoprover-e6d1c269-report.md"
+    },
+    "generator_component": "Payout and claim",
+    "source_component": "Payout and claim",
+    "component": "Payouts and liquidity",
+    "related_components": [],
+    "harmed_if_false": null,
+    "property_class": null,
+    "references": "AutoProver e6d1c269 drafted, unverified",
+    "dropped": null
+  },
+  {
+    "id": null,
+    "title": "vault_asset_balance_lowered_only_by_claim",
+    "sort": "safety_property",
+    "description": "No entry point other than claim ends with a lower asset.balanceOf(vault) than it started with. requestDeposit forwards the pulled assets to the savings vault and nets zero. take, the process functions, transfers and setters never lower it. In processPendingRedeems in particular, the rise in asset.balanceOf(vault) equals exactly the rise in totalClaimable: fills are funded only from savings shares, never from asset tokens that back existing claims. (Involves: Payout and claim, Redeem queue and redeem fee, Deposit queue, Underlying Asset.)",
+    "rank": null,
+    "priority": null,
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "certora/report/autoprover-e6d1c269-report.md"
+    },
+    "generator_component": "Payout and claim",
+    "source_component": "Payout and claim",
+    "component": "Payouts and liquidity",
+    "related_components": [],
+    "harmed_if_false": null,
+    "property_class": null,
+    "references": "AutoProver e6d1c269 drafted, unverified",
+    "dropped": null
+  },
+  {
+    "id": null,
+    "title": "claimable_decreases_only_by_own_claim_to_zero",
+    "sort": "safety_property",
+    "description": "claimableAssetsOf[o] decreases only through a successful claim(o), and only to zero. totalClaimable decreases only through claim, by exactly the owner's prior claimable. No other function lowers any claimable balance, admin and role functions included (impair, take, setAccountStatus, setVSR, drip).",
+    "rank": null,
+    "priority": null,
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "certora/report/autoprover-e6d1c269-report.md"
+    },
+    "generator_component": "Payout and claim",
+    "source_component": "Payout and claim",
+    "component": "Payouts and liquidity",
+    "related_components": [],
+    "harmed_if_false": null,
+    "property_class": null,
+    "references": "AutoProver e6d1c269 drafted, unverified",
+    "dropped": null
+  },
+  {
+    "id": null,
+    "title": "direct_route_used_when_owner_can_receive",
+    "sort": "safety_property",
+    "description": "Consider a fill whose owner is REGISTERED at processing time, where the asset transfer to the owner does not revert and the direct call has enough gas. The owner's asset balance rises by the assets paid, and claimableAssetsOf[owner] and totalClaimable stay unchanged. (Involves: Payout and claim, Account status (compliance), Savings Vault, Underlying Asset.)",
+    "rank": null,
+    "priority": null,
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "certora/report/autoprover-e6d1c269-report.md"
+    },
+    "generator_component": "Payout and claim",
+    "source_component": "Payout and claim",
+    "component": "Payouts and liquidity",
+    "related_components": [],
+    "harmed_if_false": null,
+    "property_class": null,
+    "references": "AutoProver e6d1c269 drafted, unverified",
+    "dropped": null
+  },
+  {
+    "id": null,
+    "title": "claim_pays_exact_balance_to_owner_once",
+    "sort": "safety_property",
+    "description": "A successful claim(owner) by any caller has these effects: it sets claimableAssetsOf[owner] to 0; it lowers totalClaimable and asset.balanceOf(vault) by exactly the prior claimable; it raises asset.balanceOf(owner) by exactly that amount; it returns that amount. It leaves the caller's asset balance (when caller != owner) and every other claimable balance unchanged. A second claim(owner) with no payout fill to the owner in between reverts and transfers nothing. (Involves: Payout and claim, Underlying Asset.)",
+    "rank": null,
+    "priority": null,
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "certora/report/autoprover-e6d1c269-report.md"
+    },
+    "generator_component": "Payout and claim",
+    "source_component": "Payout and claim",
+    "component": "Payouts and liquidity",
+    "related_components": [],
+    "harmed_if_false": null,
+    "property_class": null,
+    "references": "AutoProver e6d1c269 drafted, unverified",
+    "dropped": null
+  },
+  {
+    "id": null,
+    "title": "claim_liveness_independent_of_pause_and_chi",
+    "sort": "safety_property",
+    "description": "claim(owner) does not revert when neither the caller nor the owner is FROZEN, claimableAssetsOf[owner] > 0, and the asset transfer to the owner does not revert. This holds paused or not, for every chi including chi == 0, and regardless of queue state or taken liquidity. (Involves: Payout and claim, Underlying Asset, Pause control, Rate accumulator and impairment.)",
+    "rank": null,
+    "priority": null,
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "certora/report/autoprover-e6d1c269-report.md"
+    },
+    "generator_component": "Payout and claim",
+    "source_component": "Payout and claim",
+    "component": "Payouts and liquidity",
+    "related_components": [],
+    "harmed_if_false": null,
+    "property_class": null,
+    "references": "AutoProver e6d1c269 drafted, unverified",
+    "dropped": null
+  },
+  {
+    "id": null,
+    "title": "claims_unaffected_by_rate_and_impairment",
+    "sort": "safety_property",
+    "description": "drip, setVSR, impair and changes of nowChi() leave every claimableAssetsOf[a] and totalClaimable unchanged. (Involves: Payout and claim, Rate accumulator and impairment.)",
+    "rank": null,
+    "priority": null,
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "certora/report/autoprover-e6d1c269-report.md"
+    },
+    "generator_component": "Payout and claim",
+    "source_component": "Payout and claim",
+    "component": "Payouts and liquidity",
+    "related_components": [],
+    "harmed_if_false": null,
+    "property_class": null,
+    "references": "AutoProver e6d1c269 drafted, unverified",
+    "dropped": null
+  },
+  {
+    "id": null,
+    "title": "no_claimable_for_vault_or_zero_address",
+    "sort": "invariant",
+    "description": "claimableAssetsOf[address(this)] == 0 and claimableAssetsOf[address(0)] == 0 at all times.",
+    "rank": null,
+    "priority": null,
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "certora/report/autoprover-e6d1c269-report.md"
+    },
+    "generator_component": "Payout and claim",
+    "source_component": "Payout and claim",
+    "component": "Payouts and liquidity",
+    "related_components": [],
+    "harmed_if_false": null,
+    "property_class": null,
+    "references": "AutoProver e6d1c269 drafted, unverified",
+    "dropped": null
+  },
+  {
+    "id": null,
+    "title": "claim_outcome_independent_of_caller",
+    "sort": "safety_property",
+    "description": "From the same state, claim(owner) by two different non-FROZEN callers C1 and C2 either both revert or both succeed. When they succeed, the end states are identical. (Involves: Payout and claim, Account status (compliance).)",
+    "rank": null,
+    "priority": null,
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "certora/report/autoprover-e6d1c269-report.md"
+    },
+    "generator_component": "Payout and claim",
+    "source_component": "Payout and claim",
+    "component": "Payouts and liquidity",
+    "related_components": [],
+    "harmed_if_false": null,
+    "property_class": null,
+    "references": "AutoProver e6d1c269 drafted, unverified",
+    "dropped": null
+  },
+  {
+    "id": null,
+    "title": "zero_asset_fill_neither_reverts_nor_credits",
+    "sort": "safety_property",
+    "description": "A fill whose savings redeem amount is zero, or whose payout is zero assets, does not make processPendingRedeems or processPendingDepositCancellations revert, whatever the owner's status. It leaves claimableAssetsOf[owner] and totalClaimable unchanged. (Involves: Payout and claim, Redeem queue and redeem fee, Deposit cancellation queue, Savings Vault.)",
+    "rank": null,
+    "priority": null,
+    "status": "NEW",
+    "source": {
+      "kind": "user_supplied",
+      "path": "certora/report/autoprover-e6d1c269-report.md"
+    },
+    "generator_component": "Payout and claim",
+    "source_component": "Payout and claim",
+    "component": "Payouts and liquidity",
+    "related_components": [],
+    "harmed_if_false": null,
+    "property_class": null,
+    "references": "AutoProver e6d1c269 drafted, unverified",
+    "dropped": null
+  }
+]

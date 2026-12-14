@@ -1,0 +1,273 @@
+{
+  "deposit_redeem_round_trip_creates_no_value": {
+    "id": "P-12",
+    "description": "Start: user U has no pending request and no claimable assets. In one block: U `requestDeposit(a)`; operator `processPendingDeposits`; U `requestRedeem` of the shares just minted to U; operator `processPendingRedeems`. Then U's asset balance plus claimable assets is at most U's asset balance at the start.",
+    "rules": [
+      "deposit_redeem_round_trip_creates_no_value_direct",
+      "deposit_redeem_round_trip_creates_no_value_claimable"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "Start: user U has no pending request and no claimable assets. In one block: U `requestDeposit(a)`; operator `processPendingDeposits`; U `requestRedeem` of the shares just minted to U; operator `processPendingRedeems`. Then U's asset balance plus claimable assets is at most U's asset balance at the start.",
+        "rules": [
+          "deposit_redeem_round_trip_creates_no_value_direct",
+          "deposit_redeem_round_trip_creates_no_value_claimable"
+        ]
+      }
+    ],
+    "rule_status": {
+      "deposit_redeem_round_trip_creates_no_value_direct": "timeout",
+      "deposit_redeem_round_trip_creates_no_value_claimable": "timeout"
+    },
+    "required_invariants": {
+      "certora/specs/invariants.spec:vault_balance_equals_pending_redeem_shares": "verified",
+      "certora/specs/invariants.spec:pending_deposit_total_matches_queue": "verified",
+      "certora/specs/invariants.spec:pending_cancellation_total_matches_queue": "verified",
+      "certora/specs/invariants.spec:pending_redeem_total_matches_queue": "verified",
+      "certora/specs/invariants.spec:total_claimable_equals_sum_of_claimable": "verified",
+      "certora/specs/invariants.spec:claimable_assets_are_backed": "verified",
+      "certora/specs/invariants.spec:heads_within_queue_lengths": "verified",
+      "certora/specs/invariants.spec:rate_state_is_sane": "verified",
+      "certora/specs/invariants.spec:reserved_accounts_stay_unregistered": "verified",
+      "certora/specs/share-supply.spec:total_supply_equals_sum_of_balances": "verified"
+    },
+    "prior_runs": [
+      "round1 run2 50817ce4: VIOLATED (unreachable: user = vault, killed by reserved_accounts_stay_unregistered)",
+      "round2 run1 b5cdf1ac: TIMEOUT",
+      "round2 run4 fde503af: TIMEOUT (after drip-state normalization, fix 1)"
+    ],
+    "final_status": "expected-to-fail: prover limitation (timeout after 2 principled fixes: drip-state normalization; payout case split + NIA solver). Final: run6 https://prover.certora.com/output/7508195/4b33f727cbe94fb4a8753de0ff907946",
+    "unit_status": "CLOSED_AT_CAP",
+    "unit_status_note": "CLOSED_AT_CAP: last judge verdict REJECT (judge-round4.md) on P-36 only; its required record changes were made afterwards (no spec change). Ended by the round cap. Runs of record: P-19 1e6a90a1, P-20 9215c265 (+ vacuity 00ebe303), P-12 4b33f727, P-22 bb9f8897, P-24 060bf125, P-36 21488b82."
+  },
+  "redeem_fill_burns_exactly_filled_shares": {
+    "id": "P-19",
+    "description": "In `processPendingRedeems`, the decrease of `totalSupply` equals the decrease of `pendingRedeemShares`. So no fee is taken at fill time, and a fee change after the request does not touch it.",
+    "rules": [
+      "redeem_fill_burns_exactly_filled_shares"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "In `processPendingRedeems`, the decrease of `totalSupply` equals the decrease of `pendingRedeemShares`.",
+        "rules": [
+          "redeem_fill_burns_exactly_filled_shares"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "So no fee is taken at fill time, and a fee change after the request does not touch it.",
+        "rules": [
+          "redeem_fill_burns_exactly_filled_shares"
+        ]
+      }
+    ],
+    "rule_status": {
+      "redeem_fill_burns_exactly_filled_shares": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      "round1 run2 50817ce4: VERIFIED",
+      "round2 run1 b5cdf1ac: VERIFIED",
+      "round2 run3 dc4d1caa: VERIFIED"
+    ],
+    "final_status": "verified (bounded loop). Final: run6 https://prover.certora.com/output/7508195/1e6a90a1d2bc40b493145226f1fae3ca",
+    "unit_status": "CLOSED_AT_CAP",
+    "unit_status_note": "CLOSED_AT_CAP: last judge verdict REJECT (judge-round4.md) on P-36 only; its required record changes were made afterwards (no spec change). Ended by the round cap. Runs of record: P-19 1e6a90a1, P-20 9215c265 (+ vacuity 00ebe303), P-12 4b33f727, P-22 bb9f8897, P-24 060bf125, P-36 21488b82."
+  },
+  "queued_redeemer_bears_impairment_like_holder": {
+    "id": "P-20",
+    "description": "Start: not paused, `redeemFeeRate == 0`, enough liquidity, holder R with `s` shares, all steps in one block. Run A: R `requestRedeem(s)`; `pause`; `impair(L)`; `unpause`; `processPendingRedeems`. Run B: `pause`; `impair(L)`; `unpause`; R `requestRedeem(s)`; `processPendingRedeems`. R's proceeds (direct plus claimable) are equal in both runs.",
+    "rules": [
+      "queued_redeemer_bears_impairment_like_holder"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "Start: not paused, `redeemFeeRate == 0`, enough liquidity, holder R with `s` shares, all steps in one block. Run A: R `requestRedeem(s)`; `pause`; `impair(L)`; `unpause`; `processPendingRedeems`. Run B: `pause`; `impair(L)`; `unpause`; R `requestRedeem(s)`; `processPendingRedeems`. R's proceeds (direct plus claimable) are equal in both runs.",
+        "rules": [
+          "queued_redeemer_bears_impairment_like_holder"
+        ]
+      }
+    ],
+    "rule_status": {
+      "queued_redeemer_bears_impairment_like_holder": "verified"
+    },
+    "required_invariants": {
+      "certora/specs/invariants.spec:vault_balance_equals_pending_redeem_shares": "verified",
+      "certora/specs/invariants.spec:pending_deposit_total_matches_queue": "verified",
+      "certora/specs/invariants.spec:pending_cancellation_total_matches_queue": "verified",
+      "certora/specs/invariants.spec:pending_redeem_total_matches_queue": "verified",
+      "certora/specs/invariants.spec:total_claimable_equals_sum_of_claimable": "verified",
+      "certora/specs/invariants.spec:claimable_assets_are_backed": "verified",
+      "certora/specs/invariants.spec:heads_within_queue_lengths": "verified",
+      "certora/specs/invariants.spec:rate_state_is_sane": "verified",
+      "certora/specs/invariants.spec:reserved_accounts_stay_unregistered": "verified",
+      "certora/specs/share-supply.spec:total_supply_equals_sum_of_balances": "verified"
+    },
+    "prior_runs": [
+      "round1 run2 50817ce4: VIOLATED (unreachable: vsr < RAY, head > length, timestamp > 2^64)",
+      "round2 run1 b5cdf1ac: ERROR (job global timeout, rule did not run)",
+      "round2 run4 00ebe303: VERIFIED"
+    ],
+    "final_status": "verified (bounded loop). Final text: run7b https://prover.certora.com/output/7508195/9215c2659b824a36921ee4d0de630ff4 VERIFIED, but its rule_not_vacuous check was still RUNNING when that job halted at the 1800 s cap. Non-vacuity evidence: run4 https://prover.certora.com/output/7508195/00ebe303dc9c4ccc99c26462467bcd28 (identical P-20 rule text, helpers and imports), VERIFIED with rule_not_vacuous VERIFIED.",
+    "unit_status": "CLOSED_AT_CAP",
+    "unit_status_note": "CLOSED_AT_CAP: last judge verdict REJECT (judge-round4.md) on P-36 only; its required record changes were made afterwards (no spec change). Ended by the round cap. Runs of record: P-19 1e6a90a1, P-20 9215c265 (+ vacuity 00ebe303), P-12 4b33f727, P-22 bb9f8897, P-24 060bf125, P-36 21488b82."
+  },
+  "split_redeem_fill_never_pays_more": {
+    "id": "P-22",
+    "description": "From the same state and block: if one `processPendingRedeems` call burns `x` shares of the head request, and instead two calls burn `x1` then `x2` with `x1 + x2 = x`, the two calls pay the owner no more assets (direct plus claimable) in total than the one call.",
+    "rules": [
+      "split_redeem_fill_never_pays_more_direct",
+      "split_redeem_fill_never_pays_more_claimable"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "From the same state and block: if one `processPendingRedeems` call burns `x` shares of the head request, and instead two calls burn `x1` then `x2` with `x1 + x2 = x`, the two calls pay the owner no more assets (direct plus claimable) in total than the one call.",
+        "rules": [
+          "split_redeem_fill_never_pays_more_direct",
+          "split_redeem_fill_never_pays_more_claimable"
+        ]
+      }
+    ],
+    "rule_status": {
+      "split_redeem_fill_never_pays_more_direct": "timeout",
+      "split_redeem_fill_never_pays_more_claimable": "timeout"
+    },
+    "required_invariants": {
+      "certora/specs/invariants.spec:vault_balance_equals_pending_redeem_shares": "verified",
+      "certora/specs/invariants.spec:pending_deposit_total_matches_queue": "verified",
+      "certora/specs/invariants.spec:pending_cancellation_total_matches_queue": "verified",
+      "certora/specs/invariants.spec:pending_redeem_total_matches_queue": "verified",
+      "certora/specs/invariants.spec:total_claimable_equals_sum_of_claimable": "verified",
+      "certora/specs/invariants.spec:claimable_assets_are_backed": "verified",
+      "certora/specs/invariants.spec:heads_within_queue_lengths": "verified",
+      "certora/specs/invariants.spec:rate_state_is_sane": "verified",
+      "certora/specs/invariants.spec:reserved_accounts_stay_unregistered": "verified",
+      "certora/specs/share-supply.spec:total_supply_equals_sum_of_balances": "verified"
+    },
+    "prior_runs": [
+      "round1: TIMEOUT x2",
+      "round2 run1 f240391c: TIMEOUT both (fix 1: drip normalization + payout case split)",
+      "round2 run2 017879ff: TIMEOUT both (fix 2: NIA solver strategy)"
+    ],
+    "final_status": "expected-to-fail: prover limitation (timeout x4 in round 2 after drip-state normalization + case split, then NIA strategy; Timeout Resolver unavailable: Runs API 401). Final: run6 https://prover.certora.com/output/7508195/bb9f8897321c49e89ad9d90fe131f70b",
+    "unit_status": "CLOSED_AT_CAP",
+    "unit_status_note": "CLOSED_AT_CAP: last judge verdict REJECT (judge-round4.md) on P-36 only; its required record changes were made afterwards (no spec change). Ended by the round cap. Runs of record: P-19 1e6a90a1, P-20 9215c265 (+ vacuity 00ebe303), P-12 4b33f727, P-22 bb9f8897, P-24 060bf125, P-36 21488b82."
+  },
+  "redeem_processing_makes_progress": {
+    "id": "P-24",
+    "description": "`processPendingRedeems(m, n)` by `OPERATOR_ROLE` does not revert, and raises `processedRedeemCount` or lowers the head entry's unfilled shares, when: not paused; `m \u2265 1`; `n \u2265 1`; a pending entry exists; `nowChi() > 0`; `convertToShares(availableLiquidAssets()) \u2265 1`; `drip()` does not revert; A-16 holds. This holds when the asset transfer to the head owner reverts, when the head has zero net shares (fee-only entry), and when a fill rounds to zero savings shares.",
+    "rules": [
+      "redeem_processing_makes_progress",
+      "redeem_processing_makes_progress_blocked_owner",
+      "redeem_processing_makes_progress_fee_only_head",
+      "redeem_processing_makes_progress_zero_savings_fill"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "`processPendingRedeems(m, n)` by `OPERATOR_ROLE` does not revert, and raises `processedRedeemCount` or lowers the head entry's unfilled shares, when: not paused; `m \u2265 1`; `n \u2265 1`; a pending entry exists; `nowChi() > 0`; `convertToShares(availableLiquidAssets()) \u2265 1`; `drip()` does not revert; A-16 holds.",
+        "rules": [
+          "redeem_processing_makes_progress"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "This holds when the asset transfer to the head owner reverts,",
+        "rules": [
+          "redeem_processing_makes_progress_blocked_owner"
+        ]
+      },
+      {
+        "number": 3,
+        "text": "when the head has zero net shares (fee-only entry),",
+        "rules": [
+          "redeem_processing_makes_progress_fee_only_head"
+        ]
+      },
+      {
+        "number": 4,
+        "text": "and when a fill rounds to zero savings shares.",
+        "rules": [
+          "redeem_processing_makes_progress_zero_savings_fill"
+        ]
+      }
+    ],
+    "rule_status": {
+      "redeem_processing_makes_progress": "expected-to-fail (prover limitation)",
+      "redeem_processing_makes_progress_blocked_owner": "expected-to-fail (prover limitation)",
+      "redeem_processing_makes_progress_fee_only_head": "expected-to-fail (prover limitation)",
+      "redeem_processing_makes_progress_zero_savings_fill": "expected-to-fail (prover limitation)"
+    },
+    "required_invariants": {
+      "certora/specs/invariants.spec:vault_balance_equals_pending_redeem_shares": "verified",
+      "certora/specs/invariants.spec:pending_deposit_total_matches_queue": "verified",
+      "certora/specs/invariants.spec:pending_cancellation_total_matches_queue": "verified",
+      "certora/specs/invariants.spec:pending_redeem_total_matches_queue": "verified",
+      "certora/specs/invariants.spec:total_claimable_equals_sum_of_claimable": "verified",
+      "certora/specs/invariants.spec:claimable_assets_are_backed": "verified",
+      "certora/specs/invariants.spec:heads_within_queue_lengths": "verified",
+      "certora/specs/invariants.spec:rate_state_is_sane": "verified",
+      "certora/specs/invariants.spec:reserved_accounts_stay_unregistered": "verified",
+      "certora/specs/share-supply.spec:total_supply_equals_sum_of_balances": "verified",
+      "REQUESTED account_status_is_declared (via deposit-cancellations.spec:account_status_stays_readable getter helper)": "not a structural invariant yet"
+    },
+    "prior_runs": [
+      "round1 run2 50817ce4: VIOLATED (unreachable: timestamp > 2^64, vsr < RAY)",
+      "round2 run1 b5cdf1ac: VIOLATED (unreachable: share mirror, undeclared status byte)",
+      "round2 run3 dc4d1caa: VIOLATED (undeclared status, CVL enum require ineffective)",
+      "round2 run4 00ebe303: VIOLATED (undeclared status at head+1)",
+      "round2 run5 4f68be93: VIOLATED (undeclared status at head+3, 4th unrolled iteration)"
+    ],
+    "final_status": "expected-to-fail: prover limitation. Final text, run7a https://prover.certora.com/output/7508195/060bf125eb0f441981405a5043fcb880: redeem_processing_makes_progress ended ERROR 'timed-out' (its rule_not_vacuous still RUNNING); _blocked_owner, _fee_only_head and _zero_savings_fill ended TIMEOUT. In run6 part 1 none of the 4 ran (job global timeout). No timeout-reduction fix was applied: every earlier fix addressed an unreachable-state counterexample. Timeout Resolver unavailable (Runs API rejects the org key, 401). Allowance exhausted. No code finding.",
+    "unit_status": "CLOSED_AT_CAP",
+    "unit_status_note": "CLOSED_AT_CAP: last judge verdict REJECT (judge-round4.md) on P-36 only; its required record changes were made afterwards (no spec change). Ended by the round cap. Runs of record: P-19 1e6a90a1, P-20 9215c265 (+ vacuity 00ebe303), P-12 4b33f727, P-22 bb9f8897, P-24 060bf125, P-36 21488b82."
+  },
+  "self_funded_exit_does_not_shift_impairment": {
+    "id": "P-36",
+    "description": "Start: not paused; free backing \u2264 0; holder M is `REGISTERED`, holds no role, and has balance \u2265 `r` \u2265 `minRedeem`; H is another holder that takes no action; operator, pauser and loss manager are distinct honest callers; all steps in one block; `L` is admissible in both runs. Run A: M `requestRedeem(r)`; `pause`; `impair(L)`. Run B: M `requestRedeem(r)`; M `requestDeposit(a)`; operator `processPendingRedeems`; `pause`; `impair(L)`. H's asset value `convertToAssets(balanceOf(H))` after B is at least H's asset value after A, minus the T-5 bound.",
+    "rules": [
+      "self_funded_exit_does_not_shift_impairment"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "Start: not paused; free backing \u2264 0; holder M is `REGISTERED`, holds no role, and has balance \u2265 `r` \u2265 `minRedeem`; H is another holder that takes no action; operator, pauser and loss manager are distinct honest callers; all steps in one block; `L` is admissible in both runs. Run A: M `requestRedeem(r)`; `pause`; `impair(L)`. Run B: M `requestRedeem(r)`; M `requestDeposit(a)`; operator `processPendingRedeems`; `pause`; `impair(L)`. H's asset value `convertToAssets(balanceOf(H))` after B is at least H's asset value after A, minus the T-5 bound.",
+        "rules": [
+          "self_funded_exit_does_not_shift_impairment"
+        ]
+      }
+    ],
+    "rule_status": {
+      "self_funded_exit_does_not_shift_impairment": "open coverage gap (VIOLATED only from a start state contradicting a proven fact)"
+    },
+    "required_invariants": {
+      "certora/specs/invariants.spec:vault_balance_equals_pending_redeem_shares": "verified",
+      "certora/specs/invariants.spec:pending_deposit_total_matches_queue": "verified",
+      "certora/specs/invariants.spec:pending_cancellation_total_matches_queue": "verified",
+      "certora/specs/invariants.spec:pending_redeem_total_matches_queue": "verified",
+      "certora/specs/invariants.spec:total_claimable_equals_sum_of_claimable": "verified",
+      "certora/specs/invariants.spec:claimable_assets_are_backed": "verified",
+      "certora/specs/invariants.spec:heads_within_queue_lengths": "verified",
+      "certora/specs/invariants.spec:rate_state_is_sane": "verified",
+      "certora/specs/invariants.spec:reserved_accounts_stay_unregistered": "verified",
+      "certora/specs/share-supply.spec:total_supply_equals_sum_of_balances": "verified"
+    },
+    "prior_runs": [
+      "round2 run1 b5cdf1ac: VIOLATED (spurious: H balance > totalSupply via unhooked CVL read)",
+      "round2 run3 dc4d1caa: VIOLATED (SPK-01 mechanism)",
+      "round2 run6 1e6a90a1: VIOLATED from an unreachable token state (asset balances ~2^255, chi ~2^164 > A-16); superseded",
+      "round2 run8 9d7a6f66: VIOLATED from unreachable states (M = savings vault, minRedeem 0, vault-owned head entry); superseded",
+      "round2 run9 117f2da8: VIOLATED from a state contradicting the proven pending-range invariants; superseded",
+      "round3 run10 21488b82: VIOLATED from a start state contradicting cancellation_units_only_in_pending_range + pending_cancellation_total_matches_queue (pending total 1, empty queue)"
+    ],
+    "final_status": "open coverage gap: VIOLATED only from a start state that contradicts a proven fact; SPK-01 argued, not demonstrated. Run10 https://prover.certora.com/output/7508195/21488b822b6d4623a88591ec31528111 starts with pendingCancelledDepositSavingsShares = usum cancellationSharesById = 1 and an empty cancellation queue, contradicting cancellation_units_only_in_pending_range + pending_cancellation_total_matches_queue (both VERIFIED); the quantified requires in p36.spec do not constrain the usum ghost. The value is load-bearing: corrected, the fill is 2 shares for 0 savings shares and H loses 1, within T-5. Mechanism shown (judge's note): third-party exit by 0x106 via M's deposit and pooled backing, TS-2/D-6 + TS-4 with TS-7's lever, not M's own redeem. Unit CLOSED_AT_CAP.",
+    "spec": "certora/specs/redemptions-and-fees-p36.spec (conf redemptions-and-fees-p4.conf)",
+    "unit_status": "CLOSED_AT_CAP",
+    "unit_status_note": "CLOSED_AT_CAP: last judge verdict REJECT (judge-round4.md) on P-36 only; its required record changes were made afterwards (no spec change). Ended by the round cap. Runs of record: P-19 1e6a90a1, P-20 9215c265 (+ vacuity 00ebe303), P-12 4b33f727, P-22 bb9f8897, P-24 060bf125, P-36 21488b82."
+  },
+  "unit_status": ""
+}

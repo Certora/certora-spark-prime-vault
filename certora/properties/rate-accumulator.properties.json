@@ -1,0 +1,77 @@
+[
+  {
+    "title": "ap_initialization_yields_zero_rate",
+    "sort": "safety_property",
+    "description": "After initialization the accumulator, rate and both rate bounds equal RAY. The rate and its bounds always stay within [RAY, MAX_VSR]. setVSRBounds needs DEFAULT_ADMIN_ROLE and RAY <= min <= max <= MAX_VSR, and changes nothing but the bounds."
+  },
+  {
+    "title": "ap_accumulator_changes_only_by_accrual_or_impair",
+    "sort": "safety_property",
+    "description": "chi and rho are written only by the drip step (to nowChi() and block.timestamp) or by impair; vsr only by setVSR. Accrual never lowers chi, rho never decreases and is never in the future, the uint192 cast is lossless, and within a block only impair moves nowChi()."
+  },
+  {
+    "title": "ap_accrual_compounds_with_time_and_rate",
+    "sort": "safety_property",
+    "description": "Accrual is a function of chi, vsr and elapsed time only. One second accrues exactly chi * vsr / RAY. nowChi() is non-decreasing in time and in the rate."
+  },
+  {
+    "title": "ap_drip_stores_projection_and_is_idempotent",
+    "sort": "safety_property",
+    "description": "drip (external and inside every accruing function) stores exactly nowChi() and sets rho to now. A second drip in the same block changes nothing, and drip commutes with setVSR within a block."
+  },
+  {
+    "title": "ap_rate_change_gated_and_not_retroactive",
+    "sort": "safety_property",
+    "description": "setVSR succeeds only for OPERATOR_ROLE within the live bounds, first accrues at the old rate (never back-dated), and changes only chi, rho and vsr."
+  },
+  {
+    "title": "ap_impair_gated_yet_possible",
+    "sort": "safety_property",
+    "description": "impair reverts unless LOSS_MANAGER_ROLE, paused, 0 < amount <= totalAssets() and totalSupply > 0. When those hold (and drip does not revert) impair succeeds; setVSR likewise succeeds for an operator within bounds, paused or not, also at chi == 0."
+  },
+  {
+    "title": "ap_impair_changes_only_chi",
+    "sort": "safety_property",
+    "description": "impair writes only chi and rho: balances, supply, queues, pending sums, claimables, configuration, roles and token balances are unchanged. Later accrual starts from the new chi at the impairment time."
+  },
+  {
+    "title": "ap_impair_write_down_bounded_and_pro_rata",
+    "sort": "safety_property",
+    "description": "impair never raises chi. After impair(a), totalAssets() is at most TA0 - a and at least TA0 - a - ceil(totalSupply / RAY); two successive impairs write down at least a1 + a2 with at most twice that slack. Every holder, the redeem escrow included, bears the same proportional loss."
+  },
+  {
+    "title": "ap_full_impairment_zeroes_value_keeps_exits_open",
+    "sort": "safety_property",
+    "description": "impair(totalAssets()) sets chi to 0; at chi == 0 every asset view is 0, convertToShares reverts and drip/setVSR keep chi at 0. claim, transfer, transferFrom and requestDepositCancellation never read chi, and every exit that succeeds before a full write-down still succeeds after it."
+  },
+  {
+    "title": "ap_queue_fills_priced_at_live_accumulator",
+    "sort": "safety_property",
+    "description": "Every queue and pricing entry point drips first and prices at the block's nowChi(). An earlier same-block drip or setVSR does not change shares minted, shares burned or assets paid."
+  },
+  {
+    "title": "ap_conversions_round_down_and_monotone",
+    "sort": "safety_property",
+    "description": "convertToAssets and convertToShares round down by less than one unit, are monotone in their input, and round trips never return more than the input."
+  },
+  {
+    "title": "ap_holder_value_falls_only_by_impair",
+    "sort": "safety_property",
+    "description": "For an account whose share balance is unchanged, assetsOf never decreases through any method other than impair, nor with the passage of time."
+  },
+  {
+    "title": "ap_supply_frozen_between_pause_and_impair",
+    "sort": "safety_property",
+    "description": "impair reverts when not paused, and no call that starts and ends paused changes totalSupply, so the write-down applies to the share set that existed at the pause."
+  },
+  {
+    "title": "ap_donations_cannot_manipulate_prices_or_claims",
+    "sort": "attack_vector",
+    "description": "Donating assets or savings shares to the vault changes no price, conversion, claimable or deposit fill; per filled volume, redeem and cancellation payouts are unchanged and the donation is credited to no one."
+  },
+  {
+    "title": "ap_asset_views_consistent_and_side_effect_free",
+    "sort": "safety_property",
+    "description": "totalAssets() == convertToAssets(totalSupply), assetsOf(o) == convertToAssets(balanceOf(o)), two holders never exceed totalAssets(), and the price views write no storage and return the same values before and after a same-block drip."
+  }
+]

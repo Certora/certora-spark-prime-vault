@@ -1,0 +1,940 @@
+{
+  "net_backing_margin_never_decreases_within_block": {
+    "id": "P-10",
+    "description": "Inside one block, for every vault method except `take` (and `upgradeToAndCall`), the net backing margin after the call is at least the margin before the call.",
+    "rules": [
+      "net_backing_margin_never_decreases_within_block",
+      "net_backing_margin_processors",
+      "net_backing_margin_initialize"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "Inside one block, for every vault method except `take` (and `upgradeToAndCall`), the net backing margin after the call is at least the margin before the call.",
+        "rules": [
+          "net_backing_margin_never_decreases_within_block",
+          "net_backing_margin_processors",
+          "net_backing_margin_initialize"
+        ]
+      }
+    ],
+    "rule_status": {
+      "net_backing_margin_never_decreases_within_block": "verified (bounded loop)",
+      "net_backing_margin_processors": "timeout",
+      "net_backing_margin_initialize": "verified"
+    },
+    "required_invariants": {
+      "net_backing_margin_never_decreases_within_block": [
+        "invariants.spec:reserved_accounts_stay_unregistered"
+      ],
+      "net_backing_margin_processors": [
+        "invariants.spec:reserved_accounts_stay_unregistered"
+      ],
+      "net_backing_margin_initialize": [
+        "payouts-and-liquidity.spec:no_supply_before_initialization"
+      ]
+    },
+    "prior_runs": [
+      {
+        "round": 1,
+        "rule_status": {
+          "net_backing_margin_never_decreases_within_block": "violated"
+        }
+      }
+    ],
+    "final_status": "partial",
+    "rule_links": {
+      "net_backing_margin_never_decreases_within_block": "https://prover.certora.com/output/7508195/b19b4b97a7244ca0b60cd0a4af01bf20",
+      "net_backing_margin_processors": "https://prover.certora.com/output/7508195/044ed3e6b0fc44bba68c2e5a389c491f",
+      "net_backing_margin_initialize": "https://prover.certora.com/output/7508195/b19b4b97a7244ca0b60cd0a4af01bf20"
+    },
+    "note": "100/100 ordinary methods + initialize verified; processPendingDeposits and processPendingRedeems TIMEOUT at 1800 s (run 1) and 3600 s (final run, split rule): prover limitation.",
+    "bounded_loop": "Holds only for executions within the optimistic unroll of loop_iter 3 (at most four loop bodies per processor call), threat_model.md:221: net_backing_margin_never_decreases_within_block (processPendingDepositCancellations instance).",
+    "unit_status": "ACCEPTED"
+  },
+  "free_backing_reduced_only_by_take_and_redeem_fills": {
+    "id": "P-11",
+    "description": "No vault method other than `take` and `processPendingRedeems` lowers the free backing (signed).",
+    "rules": [
+      "free_backing_reduced_only_by_take_and_redeem_fills"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "No vault method other than `take` and `processPendingRedeems` lowers the free backing (signed).",
+        "rules": [
+          "free_backing_reduced_only_by_take_and_redeem_fills"
+        ]
+      }
+    ],
+    "rule_status": {
+      "free_backing_reduced_only_by_take_and_redeem_fills": "verified (bounded loop)"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "round": 1,
+        "rule_status": {
+          "free_backing_reduced_only_by_take_and_redeem_fills": "violated"
+        }
+      }
+    ],
+    "final_status": "verified (bounded loop)",
+    "rule_links": {
+      "free_backing_reduced_only_by_take_and_redeem_fills": "https://prover.certora.com/output/7508195/b19b4b97a7244ca0b60cd0a4af01bf20"
+    },
+    "bounded_loop": "Holds only for executions within the optimistic unroll of loop_iter 3 (at most four loop bodies per processor call), threat_model.md:221: free_backing_reduced_only_by_take_and_redeem_fills (processPendingDeposits and processPendingDepositCancellations instances).",
+    "unit_status": "ACCEPTED"
+  },
+  "payouts_reach_only_request_owners": {
+    "id": "P-14",
+    "description": "In `processPendingDepositCancellations` and `processPendingRedeems`, the asset balance of an account other than the vault and the savings vault, and the claimable balance of any account, rise only if that account owns a request filled in the call.",
+    "rules": [
+      "payouts_reach_only_request_owners"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "the asset balance of an account other than the vault and the savings vault ... rise[s] only if that account owns a request filled in the call",
+        "rules": [
+          "payouts_reach_only_request_owners"
+        ],
+        "status": "verified (bounded loop)"
+      },
+      {
+        "number": 2,
+        "text": "the claimable balance of any account ... rise[s] only if that account owns a request filled in the call",
+        "rules": [
+          "payouts_reach_only_request_owners"
+        ],
+        "status": "verified (bounded loop)"
+      }
+    ],
+    "rule_status": {
+      "payouts_reach_only_request_owners": "verified (bounded loop)"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "round": 1,
+        "rule_status": {
+          "payout_increase_requires_original_owner_fill": "verified",
+          "payouts_reach_only_request_owners": "error"
+        }
+      }
+    ],
+    "final_status": "verified (bounded loop)",
+    "rule_links": {
+      "payouts_reach_only_request_owners": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b"
+    },
+    "bounded_loop": "Holds only for executions within the optimistic unroll of loop_iter 3 (at most four loop bodies per processor call), threat_model.md:221: payouts_reach_only_request_owners (both processor instances).",
+    "unit_status": "ACCEPTED"
+  },
+  "blocked_receiver_cannot_block_payout_queues": {
+    "id": "P-26",
+    "description": "For each of `processPendingDepositCancellations` and `processPendingRedeems`: from the same state, if the call succeeds when asset transfers to account X succeed, it also succeeds when asset transfers to X revert. X is neither the vault nor the savings vault.",
+    "rules": [
+      "blocked_receiver_cannot_block_payout_queues"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "For each of `processPendingDepositCancellations` and `processPendingRedeems`: from the same state, if the call succeeds when asset transfers to account X succeed, it also succeeds when asset transfers to X revert. X is neither the vault nor the savings vault.",
+        "rules": [
+          "blocked_receiver_cannot_block_payout_queues"
+        ]
+      }
+    ],
+    "rule_status": {
+      "blocked_receiver_cannot_block_payout_queues": "error (global timeout)"
+    },
+    "required_invariants": {
+      "blocked_receiver_cannot_block_payout_queues": [
+        "invariants.spec:total_claimable_equals_sum_of_claimable",
+        "invariants.spec:claimable_assets_are_backed"
+      ]
+    },
+    "prior_runs": [
+      {
+        "round": 1,
+        "rule_status": {
+          "blocked_receiver_cannot_block_payout_queues": "error"
+        }
+      }
+    ],
+    "final_status": "not_proven",
+    "rule_links": {
+      "blocked_receiver_cannot_block_payout_queues": "https://prover.certora.com/output/7508195/044ed3e6b0fc44bba68c2e5a389c491f"
+    },
+    "note": "Global timeout in round 1 (twice) and round 2 (1800 s, 3600 s) after removing the quantifier: prover limitation. Round-1 counterexample was an impossible ledger state (vault asset balance 2^256-1).",
+    "unit_status": "ACCEPTED"
+  },
+  "owner_status_never_blocks_or_changes_payout": {
+    "id": "U-01",
+    "description": "Take two states that differ only in accountStatusOf[O], where O owns a pending cancellation or redeem entry. If processPendingDepositCancellations(m, n), or processPendingRedeems(m, n) when not paused, succeeds in one state, it succeeds in the other. O's total proceeds (direct plus claimable rise) are equal in both. Queue heads and every other owner's proceeds are identical. (Involves: Payout and claim, Account status (compliance), Deposit cancellation queue, Redeem queue and redeem fee.)",
+    "rules": [
+      "owner_status_never_blocks_or_changes_payout"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "succeeds in one state, it succeeds in the other",
+        "rules": [
+          "owner_status_never_blocks_or_changes_payout"
+        ],
+        "status": "not proven"
+      },
+      {
+        "number": 2,
+        "text": "O's total proceeds ... are equal in both. Queue heads and every other owner's proceeds are identical.",
+        "rules": [
+          "owner_status_never_blocks_or_changes_payout"
+        ],
+        "status": "not proven"
+      }
+    ],
+    "rule_status": {
+      "owner_status_never_blocks_or_changes_payout": "error (global timeout)"
+    },
+    "required_invariants": {
+      "owner_status_never_blocks_or_changes_payout": [
+        "payouts-and-liquidity.spec:redeem_owners_are_ordinary",
+        "payouts-and-liquidity.spec:cancellation_owners_are_ordinary",
+        "invariants.spec:total_claimable_equals_sum_of_claimable",
+        "invariants.spec:claimable_assets_are_backed"
+      ]
+    },
+    "prior_runs": [],
+    "final_status": "not_proven",
+    "rule_links": {
+      "owner_status_never_blocks_or_changes_payout": "https://prover.certora.com/output/7508195/044ed3e6b0fc44bba68c2e5a389c491f"
+    },
+    "note": "Run 1 counterexample: out-of-range AccountStatus (3) read panics in state A only - unreachable storage; fixed with requireValidStatus. Then global timeout at 1800 s and 3600 s: prover limitation.",
+    "narrower": "O's pending entry is taken in the queue that the call processes (payouts-process.spec:385-390): a cancellation entry for processPendingDepositCancellations, a redeem entry for processPendingRedeems. O owning only an entry of the other queue is not covered. (The rule is not proven in any case: global timeout.)",
+    "unit_status": "ACCEPTED"
+  },
+  "claim_state_settled_before_asset_transfer": {
+    "id": "U-02",
+    "description": "In claim(owner), at the moment control reaches the asset transfer to the owner, claimableAssetsOf[owner] is already 0 and totalClaimable is already lower by the paid amount. So a re-entrant claim(owner) or process call during that transfer finds nothing to claim, and the owner's total receipt from one credit never exceeds that credit. (Involves: Payout and claim, Underlying Asset.)",
+    "rules": [
+      "claim_state_settled_before_asset_transfer",
+      "claim_with_nothing_recorded_reverts"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "at the moment control reaches the asset transfer to the owner, claimableAssetsOf[owner] is already 0 and totalClaimable is already lower by the paid amount",
+        "rules": [
+          "claim_state_settled_before_asset_transfer"
+        ],
+        "status": "verified"
+      },
+      {
+        "number": 2,
+        "text": "a re-entrant claim(owner) ... during that transfer finds nothing to claim",
+        "rules": [
+          "claim_state_settled_before_asset_transfer",
+          "claim_with_nothing_recorded_reverts"
+        ],
+        "status": "verified"
+      },
+      {
+        "number": 3,
+        "text": "or process call during that transfer finds nothing to claim",
+        "rules": [
+          "claim_state_settled_before_asset_transfer",
+          "claimable_never_decreases_outside_claim",
+          "vault_asset_balance_lowered_only_by_claim"
+        ],
+        "status": "verified (bounded loop)",
+        "composition": "Processors never lower a claimable balance or totalClaimable and never lower the vault's asset balance, so a processor call re-entered at the transfer cannot pay out the settled credit (it is already 0) or any other credit."
+      },
+      {
+        "number": 4,
+        "text": "the owner's total receipt from one credit never exceeds that credit",
+        "rules": [
+          "claim_state_settled_before_asset_transfer",
+          "claim_pays_exact_balance_to_owner_once"
+        ],
+        "status": "verified",
+        "composition": "claim pays exactly the prior claimable once and zeroes it before the transfer; a second claim without a new fill reverts and moves nothing; clause 3 shows processors pay nothing from it."
+      }
+    ],
+    "rule_status": {
+      "claim_state_settled_before_asset_transfer": "verified",
+      "claim_with_nothing_recorded_reverts": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [],
+    "final_status": "verified (bounded loop)",
+    "rule_links": {
+      "claim_state_settled_before_asset_transfer": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee",
+      "claim_with_nothing_recorded_reverts": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+    },
+    "unit_status": "ACCEPTED"
+  },
+  "fallback_credits_accumulate_additively": {
+    "id": "U-03",
+    "description": "Suppose owner O receives fallback credits a1..ak, from several entries, both payout queues, several calls or partial fills. claimableAssetsOf[O] then equals its prior value plus a1+...+ak. An earlier unclaimed credit is never overwritten or reduced. A later claim(O) pays exactly the total. (Involves: Payout and claim, Deposit cancellation queue, Redeem queue and redeem fee.)",
+    "rules": [
+      "fallback_credits_accumulate_additively"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "claimableAssetsOf[O] then equals its prior value plus a1+...+ak. An earlier unclaimed credit is never overwritten or reduced.",
+        "rules": [
+          "fallback_credits_accumulate_additively"
+        ],
+        "status": "not proven"
+      },
+      {
+        "number": 2,
+        "text": "A later claim(O) pays exactly the total.",
+        "rules": [
+          "fallback_credits_accumulate_additively"
+        ],
+        "status": "not proven"
+      }
+    ],
+    "rule_status": {
+      "fallback_credits_accumulate_additively": "error (global timeout)"
+    },
+    "required_invariants": {},
+    "prior_runs": [],
+    "final_status": "not_proven",
+    "rule_links": {
+      "fallback_credits_accumulate_additively": "https://prover.certora.com/output/7508195/bd8727c910e54656a2b01964545a4bfb"
+    },
+    "note": "VERIFIED (4/4) in round-2 run 1 (https://prover.certora.com/output/7508195/7ad18388ba0e4ccda386bfc090f71794) on a hook text that recorded three burned fills; after adding the fourth-fill slot to the shared pendingRedeemShares hook it hit the global timeout twice (3600 s shared part, 1800 s alone): prover limitation on the current text. Judge-round-2 retry: the rule and only its totalClaimable hook, isolated in a separate spec (job https://prover.certora.com/output/7508195/d3811d01b1f7444297f288f05d789a4f, 1800 s): 2 instances ERROR (global timeout), 2 unfinished. Not proven. The isolated spec was retired and payouts-process.spec restored byte-for-byte to the run-of-record text, because the process-spec rerun without the hook (job 4307e767bb6345b68b76dda6228ff293) timed out on redeem_call_consumes_sum_of_fill_savings_shares, which had verified in the run of record.",
+    "unit_status": "ACCEPTED"
+  },
+  "failed_claim_keeps_credit": {
+    "id": "U-04",
+    "description": "If claim(owner) reverts because the asset transfer to the owner reverts, claimableAssetsOf[owner] and totalClaimable are unchanged. Once the block is lifted, claim(owner) succeeds and pays the full recorded amount. (Involves: Payout and claim, Underlying Asset.)",
+    "rules": [
+      "failed_claim_keeps_credit"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "If claim(owner) reverts because the asset transfer to the owner reverts, claimableAssetsOf[owner] and totalClaimable are unchanged.",
+        "rules": [
+          "failed_claim_keeps_credit"
+        ],
+        "status": "verified"
+      },
+      {
+        "number": 2,
+        "text": "Once the block is lifted, claim(owner) succeeds and pays the full recorded amount.",
+        "rules": [
+          "failed_claim_keeps_credit"
+        ],
+        "status": "verified"
+      }
+    ],
+    "rule_status": {
+      "failed_claim_keeps_credit": "verified"
+    },
+    "required_invariants": {
+      "failed_claim_keeps_credit": [
+        "invariants.spec:total_claimable_equals_sum_of_claimable",
+        "invariants.spec:claimable_assets_are_backed",
+        "payouts-and-liquidity.spec:no_claimable_for_vault_or_zero_address"
+      ]
+    },
+    "prior_runs": [],
+    "final_status": "verified",
+    "rule_links": {
+      "failed_claim_keeps_credit": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+    },
+    "unit_status": "ACCEPTED"
+  },
+  "freeze_and_unfreeze_preserve_claim_and_balance": {
+    "id": "U-05",
+    "description": "setAccountStatus never changes claimableAssetsOf or totalClaimable. Suppose FROZEN account a has claim c > 0 and is set to NONE or REGISTERED. Then claim(a) by any non-FROZEN caller, with the asset transfer to a not blocked, succeeds and pays exactly c plus any credits added in between. a can also transfer its full, unchanged balance. (Involves: Account status (compliance), Payout and claim, ERC-20 token and permit, Warden.)",
+    "rules": [
+      "set_account_status_preserves_claims",
+      "unfrozen_account_claim_pays_full",
+      "unfrozen_account_claim_pays_full_after_credits",
+      "unfrozen_account_transfers_full_balance"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "setAccountStatus never changes claimableAssetsOf or totalClaimable.",
+        "rules": [
+          "set_account_status_preserves_claims"
+        ],
+        "status": "verified"
+      },
+      {
+        "number": 2,
+        "text": "claim(a) by any non-FROZEN caller ... succeeds and pays exactly c plus any credits added in between.",
+        "rules": [
+          "unfrozen_account_claim_pays_full",
+          "unfrozen_account_claim_pays_full_after_credits"
+        ],
+        "status": "verified (bounded loop)"
+      },
+      {
+        "number": 3,
+        "text": "a can also transfer its full, unchanged balance.",
+        "rules": [
+          "unfrozen_account_transfers_full_balance"
+        ],
+        "status": "verified"
+      }
+    ],
+    "rule_status": {
+      "set_account_status_preserves_claims": "verified",
+      "unfrozen_account_claim_pays_full": "verified",
+      "unfrozen_account_claim_pays_full_after_credits": "verified (bounded loop)",
+      "unfrozen_account_transfers_full_balance": "verified"
+    },
+    "required_invariants": {
+      "set_account_status_preserves_claims": [
+        "invariants.spec:total_claimable_equals_sum_of_claimable",
+        "invariants.spec:claimable_assets_are_backed",
+        "payouts-and-liquidity.spec:no_claimable_for_vault_or_zero_address"
+      ],
+      "unfrozen_account_claim_pays_full": [
+        "invariants.spec:total_claimable_equals_sum_of_claimable",
+        "invariants.spec:claimable_assets_are_backed",
+        "payouts-and-liquidity.spec:no_claimable_for_vault_or_zero_address"
+      ],
+      "unfrozen_account_claim_pays_full_after_credits": [
+        "invariants.spec:total_claimable_equals_sum_of_claimable",
+        "invariants.spec:claimable_assets_are_backed",
+        "payouts-and-liquidity.spec:no_claimable_for_vault_or_zero_address"
+      ],
+      "unfrozen_account_transfers_full_balance": [
+        "invariants.spec:total_claimable_equals_sum_of_claimable",
+        "invariants.spec:claimable_assets_are_backed",
+        "payouts-and-liquidity.spec:no_claimable_for_vault_or_zero_address"
+      ]
+    },
+    "prior_runs": [],
+    "final_status": "partial",
+    "rule_links": {
+      "set_account_status_preserves_claims": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee",
+      "unfrozen_account_claim_pays_full": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee",
+      "unfrozen_account_claim_pays_full_after_credits": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee",
+      "unfrozen_account_transfers_full_balance": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+    },
+    "narrower": "Credits in between modelled as one processor call.",
+    "bounded_loop": "Holds only for executions within the optimistic unroll of loop_iter 3 (at most four loop bodies per processor call), threat_model.md:221: unfrozen_account_claim_pays_full_after_credits (processor step).",
+    "unit_status": "ACCEPTED"
+  },
+  "claims_of_different_owners_commute": {
+    "id": "U-06",
+    "description": "Take distinct owners O1 and O2 with nonzero claimable balances, neither FROZEN, with transfers to both succeeding. claim(O1) then claim(O2) succeeds exactly when claim(O2) then claim(O1) succeeds, and both orders end in identical states. One owner's claim never makes another's revert. (Involves: Payout and claim, Underlying Asset.)",
+    "rules": [
+      "claims_of_different_owners_commute"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "Take distinct owners O1 and O2 with nonzero claimable balances, neither FROZEN, with transfers to both succeeding. claim(O1) then claim(O2) succeeds exactly when claim(O2) then claim(O1) succeeds, and both orders end in identical states. One owner's claim never makes another's revert. (Involves: Payout and claim, Underlying Asset.)",
+        "rules": [
+          "claims_of_different_owners_commute"
+        ]
+      }
+    ],
+    "rule_status": {
+      "claims_of_different_owners_commute": "verified"
+    },
+    "required_invariants": {
+      "claims_of_different_owners_commute": [
+        "invariants.spec:total_claimable_equals_sum_of_claimable",
+        "invariants.spec:claimable_assets_are_backed",
+        "payouts-and-liquidity.spec:no_claimable_for_vault_or_zero_address"
+      ]
+    },
+    "prior_runs": [],
+    "final_status": "verified",
+    "rule_links": {
+      "claims_of_different_owners_commute": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+    },
+    "unit_status": "ACCEPTED"
+  },
+  "each_fill_paid_once_and_consumes_savings_shares_once": {
+    "id": "U-07",
+    "description": "For every fill of a request owned by O in processPendingDepositCancellations or processPendingRedeems, exactly one of two outcomes holds. Either O's asset balance rises by the assets paid and claimableAssetsOf[O] stays unchanged, or O's asset balance stays unchanged and claimableAssetsOf[O] rises by the assets received. The vault's savings-share balance falls by exactly the savings shares computed for that fill. For a redeem fill that amount is savings.convertToShares(convertToAssets(burned)). This holds on both routes: a failed direct attempt consumes no savings shares in addition to the fallback. Over a whole call, the savings-share balance falls by exactly the sum of the per-fill amounts. (Involves: Payout and claim, Redeem queue and redeem fee, Deposit cancellation queue, Savings Vault.)",
+    "rules": [
+      "cancellation_fill_paid_once_and_consumes_savings_shares_once",
+      "redeem_fill_paid_once_and_consumes_savings_shares_once",
+      "cancellation_call_consumes_sum_of_fill_savings_shares",
+      "redeem_call_consumes_sum_of_fill_savings_shares"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "exactly one of two outcomes holds",
+        "rules": [
+          "cancellation_fill_paid_once_and_consumes_savings_shares_once",
+          "redeem_fill_paid_once_and_consumes_savings_shares_once"
+        ],
+        "status": "verified"
+      },
+      {
+        "number": 2,
+        "text": "The vault's savings-share balance falls by exactly the savings shares computed for that fill. For a redeem fill that amount is savings.convertToShares(convertToAssets(burned)).",
+        "rules": [
+          "cancellation_fill_paid_once_and_consumes_savings_shares_once",
+          "redeem_fill_paid_once_and_consumes_savings_shares_once"
+        ],
+        "status": "verified"
+      },
+      {
+        "number": 3,
+        "text": "a failed direct attempt consumes no savings shares in addition to the fallback",
+        "rules": [
+          "cancellation_fill_paid_once_and_consumes_savings_shares_once",
+          "redeem_fill_paid_once_and_consumes_savings_shares_once"
+        ],
+        "status": "verified"
+      },
+      {
+        "number": 4,
+        "text": "Over a whole call, the savings-share balance falls by exactly the sum of the per-fill amounts.",
+        "rules": [
+          "cancellation_call_consumes_sum_of_fill_savings_shares",
+          "redeem_call_consumes_sum_of_fill_savings_shares"
+        ],
+        "status": "verified (bounded loop)"
+      }
+    ],
+    "rule_status": {
+      "cancellation_fill_paid_once_and_consumes_savings_shares_once": "verified",
+      "redeem_fill_paid_once_and_consumes_savings_shares_once": "verified",
+      "cancellation_call_consumes_sum_of_fill_savings_shares": "verified (bounded loop)",
+      "redeem_call_consumes_sum_of_fill_savings_shares": "verified (bounded loop)"
+    },
+    "required_invariants": {
+      "cancellation_fill_paid_once_and_consumes_savings_shares_once": [
+        "payouts-and-liquidity.spec:cancellation_owners_are_ordinary",
+        "payouts-and-liquidity.spec:redeem_owners_are_ordinary"
+      ],
+      "redeem_fill_paid_once_and_consumes_savings_shares_once": [
+        "payouts-and-liquidity.spec:cancellation_owners_are_ordinary",
+        "payouts-and-liquidity.spec:redeem_owners_are_ordinary"
+      ],
+      "cancellation_call_consumes_sum_of_fill_savings_shares": [
+        "payouts-and-liquidity.spec:cancellation_owners_are_ordinary",
+        "payouts-and-liquidity.spec:redeem_owners_are_ordinary"
+      ],
+      "redeem_call_consumes_sum_of_fill_savings_shares": [
+        "payouts-and-liquidity.spec:cancellation_owners_are_ordinary",
+        "payouts-and-liquidity.spec:redeem_owners_are_ordinary"
+      ]
+    },
+    "prior_runs": [],
+    "final_status": "partial",
+    "rule_links": {
+      "cancellation_fill_paid_once_and_consumes_savings_shares_once": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b",
+      "redeem_fill_paid_once_and_consumes_savings_shares_once": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b",
+      "cancellation_call_consumes_sum_of_fill_savings_shares": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b",
+      "redeem_call_consumes_sum_of_fill_savings_shares": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b"
+    },
+    "narrower": "Clauses 1-3 proven per fill on one-entry calls from arbitrary invariant-satisfying states; the extension to the k-th fill of a longer call is an argument in the commentary, not prover-checked. Clause 1 asserted as a disjunction (both outcomes coincide for a zero-asset fill).",
+    "bounded_loop": "Holds only for executions within the optimistic unroll of loop_iter 3 (at most four loop bodies per processor call), threat_model.md:221: cancellation_call_consumes_sum_of_fill_savings_shares (whole-call clause); redeem_call_consumes_sum_of_fill_savings_shares (whole-call clause).",
+    "unit_status": "ACCEPTED"
+  },
+  "fallback_credit_equals_vault_asset_inflow": {
+    "id": "U-08",
+    "description": "In processPendingDepositCancellations and processPendingRedeems, the increase of totalClaimable equals the increase of asset.balanceOf(vault), strictly (T-7). The sum of the claimableAssetsOf increases over the owners of the entries filled in the call equals the same amount. (Involves: Payout and claim, Deposit cancellation queue, Redeem queue and redeem fee, Underlying Asset, Savings Vault.)",
+    "rules": [
+      "fallback_credit_equals_vault_asset_inflow"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "the increase of totalClaimable equals the increase of asset.balanceOf(vault), strictly (T-7)",
+        "rules": [
+          "fallback_credit_equals_vault_asset_inflow"
+        ],
+        "status": "verified (bounded loop)"
+      },
+      {
+        "number": 2,
+        "text": "The sum of the claimableAssetsOf increases over the owners of the entries filled in the call equals the same amount.",
+        "rules": [
+          "fallback_credit_equals_vault_asset_inflow"
+        ],
+        "status": "verified (bounded loop)"
+      }
+    ],
+    "rule_status": {
+      "fallback_credit_equals_vault_asset_inflow": "verified (bounded loop)"
+    },
+    "required_invariants": {
+      "fallback_credit_equals_vault_asset_inflow": [
+        "invariants.spec:reserved_accounts_stay_unregistered",
+        "invariants.spec:total_claimable_equals_sum_of_claimable"
+      ]
+    },
+    "prior_runs": [],
+    "final_status": "verified (bounded loop)",
+    "rule_links": {
+      "fallback_credit_equals_vault_asset_inflow": "https://prover.certora.com/output/7508195/2a216a34211a4144a7197cbf50f1f161"
+    },
+    "bounded_loop": "Holds only for executions within the optimistic unroll of loop_iter 3 (at most four loop bodies per processor call), threat_model.md:221: fallback_credit_equals_vault_asset_inflow (both processor instances).",
+    "unit_status": "ACCEPTED"
+  },
+  "vault_asset_balance_lowered_only_by_claim": {
+    "id": "U-09",
+    "description": "No entry point other than claim ends with a lower asset.balanceOf(vault) than it started with. requestDeposit forwards the pulled assets to the savings vault and nets zero. take, the process functions, transfers and setters never lower it. In processPendingRedeems in particular, the rise in asset.balanceOf(vault) equals exactly the rise in totalClaimable: fills are funded only from savings shares, never from asset tokens that back existing claims. (Involves: Payout and claim, Redeem queue and redeem fee, Deposit queue, Underlying Asset.)",
+    "rules": [
+      "vault_asset_balance_lowered_only_by_claim",
+      "request_deposit_forwards_assets_and_nets_zero",
+      "fallback_credit_equals_vault_asset_inflow"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "No entry point other than claim ends with a lower asset.balanceOf(vault) than it started with.",
+        "rules": [
+          "vault_asset_balance_lowered_only_by_claim"
+        ],
+        "status": "verified (bounded loop)"
+      },
+      {
+        "number": 2,
+        "text": "requestDeposit forwards the pulled assets to the savings vault and nets zero.",
+        "rules": [
+          "request_deposit_forwards_assets_and_nets_zero"
+        ],
+        "status": "verified"
+      },
+      {
+        "number": 3,
+        "text": "In processPendingRedeems in particular, the rise in asset.balanceOf(vault) equals exactly the rise in totalClaimable",
+        "rules": [
+          "fallback_credit_equals_vault_asset_inflow"
+        ],
+        "status": "verified (bounded loop)"
+      }
+    ],
+    "rule_status": {
+      "vault_asset_balance_lowered_only_by_claim": "verified (bounded loop)",
+      "request_deposit_forwards_assets_and_nets_zero": "verified",
+      "fallback_credit_equals_vault_asset_inflow": "verified (bounded loop)"
+    },
+    "required_invariants": {
+      "vault_asset_balance_lowered_only_by_claim": [
+        "invariants.spec:reserved_accounts_stay_unregistered"
+      ],
+      "request_deposit_forwards_assets_and_nets_zero": [
+        "invariants.spec:reserved_accounts_stay_unregistered"
+      ],
+      "fallback_credit_equals_vault_asset_inflow": [
+        "invariants.spec:reserved_accounts_stay_unregistered"
+      ]
+    },
+    "prior_runs": [],
+    "final_status": "verified (bounded loop)",
+    "rule_links": {
+      "vault_asset_balance_lowered_only_by_claim": "https://prover.certora.com/output/7508195/2a216a34211a4144a7197cbf50f1f161",
+      "request_deposit_forwards_assets_and_nets_zero": "https://prover.certora.com/output/7508195/2a216a34211a4144a7197cbf50f1f161",
+      "fallback_credit_equals_vault_asset_inflow": "https://prover.certora.com/output/7508195/2a216a34211a4144a7197cbf50f1f161"
+    },
+    "bounded_loop": "Holds only for executions within the optimistic unroll of loop_iter 3 (at most four loop bodies per processor call), threat_model.md:221: vault_asset_balance_lowered_only_by_claim (processor instances); fallback_credit_equals_vault_asset_inflow (both processor instances).",
+    "unit_status": "ACCEPTED"
+  },
+  "claimable_decreases_only_by_own_claim_to_zero": {
+    "id": "U-10",
+    "description": "claimableAssetsOf[o] decreases only through a successful claim(o), and only to zero. totalClaimable decreases only through claim, by exactly the owner's prior claimable. No other function lowers any claimable balance, admin and role functions included (impair, take, setAccountStatus, setVSR, drip).",
+    "rules": [
+      "claimable_never_decreases_outside_claim",
+      "claim_lowers_only_own_claimable_to_zero"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "claimableAssetsOf[o] decreases only through a successful claim(o), and only to zero.",
+        "rules": [
+          "claimable_never_decreases_outside_claim",
+          "claim_lowers_only_own_claimable_to_zero"
+        ],
+        "status": "verified (bounded loop)"
+      },
+      {
+        "number": 2,
+        "text": "totalClaimable decreases only through claim, by exactly the owner's prior claimable.",
+        "rules": [
+          "claimable_never_decreases_outside_claim",
+          "claim_lowers_only_own_claimable_to_zero"
+        ],
+        "status": "verified (bounded loop)"
+      }
+    ],
+    "rule_status": {
+      "claimable_never_decreases_outside_claim": "verified (bounded loop)",
+      "claim_lowers_only_own_claimable_to_zero": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [],
+    "final_status": "verified (bounded loop)",
+    "rule_links": {
+      "claimable_never_decreases_outside_claim": "https://prover.certora.com/output/7508195/2a216a34211a4144a7197cbf50f1f161",
+      "claim_lowers_only_own_claimable_to_zero": "https://prover.certora.com/output/7508195/2a216a34211a4144a7197cbf50f1f161"
+    },
+    "bounded_loop": "Holds only for executions within the optimistic unroll of loop_iter 3 (at most four loop bodies per processor call), threat_model.md:221: claimable_never_decreases_outside_claim (processor instances).",
+    "unit_status": "ACCEPTED"
+  },
+  "direct_route_used_when_owner_can_receive": {
+    "id": "U-11",
+    "description": "Consider a fill whose owner is REGISTERED at processing time, where the asset transfer to the owner does not revert and the direct call has enough gas. The owner's asset balance rises by the assets paid, and claimableAssetsOf[owner] and totalClaimable stay unchanged. (Involves: Payout and claim, Account status (compliance), Savings Vault, Underlying Asset.)",
+    "rules": [
+      "direct_route_used_for_cancellation_fill",
+      "direct_route_used_for_redeem_fill"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "Consider a fill whose owner is REGISTERED at processing time, where the asset transfer to the owner does not revert and the direct call has enough gas. The owner's asset balance rises by the assets paid, and claimableAssetsOf[owner] and totalClaimable stay unchanged. (Involves: Payout and claim, Account status (compliance), Savings Vault, Underlying Asset.)",
+        "rules": [
+          "direct_route_used_for_cancellation_fill",
+          "direct_route_used_for_redeem_fill"
+        ]
+      }
+    ],
+    "rule_status": {
+      "direct_route_used_for_cancellation_fill": "verified",
+      "direct_route_used_for_redeem_fill": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [],
+    "final_status": "partial",
+    "rule_links": {
+      "direct_route_used_for_cancellation_fill": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b",
+      "direct_route_used_for_redeem_fill": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b"
+    },
+    "narrower": "Proven on one-entry calls (same per-fill decomposition argument as each_fill).",
+    "unit_status": "ACCEPTED"
+  },
+  "claim_pays_exact_balance_to_owner_once": {
+    "id": "U-12",
+    "description": "A successful claim(owner) by any caller has these effects: it sets claimableAssetsOf[owner] to 0; it lowers totalClaimable and asset.balanceOf(vault) by exactly the prior claimable; it raises asset.balanceOf(owner) by exactly that amount; it returns that amount. It leaves the caller's asset balance (when caller != owner) and every other claimable balance unchanged. A second claim(owner) with no payout fill to the owner in between reverts and transfers nothing. (Involves: Payout and claim, Underlying Asset.)",
+    "rules": [
+      "claim_pays_exact_balance_to_owner_once"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "A successful claim(owner) by any caller has these effects: it sets claimableAssetsOf[owner] to 0; it lowers totalClaimable and asset.balanceOf(vault) by exactly the prior claimable; it raises asset.balanceOf(owner) by exactly that amount; it returns that amount. It leaves the caller's asset balance (when caller != owner) and every other claimable balance unchanged. A second claim(owner) with no payout fill to the owner in between reverts and transfers nothing. (Involves: Payout and claim, Underlying Asset.)",
+        "rules": [
+          "claim_pays_exact_balance_to_owner_once"
+        ]
+      }
+    ],
+    "rule_status": {
+      "claim_pays_exact_balance_to_owner_once": "verified"
+    },
+    "required_invariants": {
+      "claim_pays_exact_balance_to_owner_once": [
+        "invariants.spec:total_claimable_equals_sum_of_claimable",
+        "invariants.spec:claimable_assets_are_backed",
+        "payouts-and-liquidity.spec:no_claimable_for_vault_or_zero_address"
+      ]
+    },
+    "prior_runs": [],
+    "final_status": "verified",
+    "rule_links": {
+      "claim_pays_exact_balance_to_owner_once": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+    },
+    "unit_status": "ACCEPTED"
+  },
+  "claim_liveness_independent_of_pause_and_chi": {
+    "id": "U-13",
+    "description": "claim(owner) does not revert when neither the caller nor the owner is FROZEN, claimableAssetsOf[owner] > 0, and the asset transfer to the owner does not revert. This holds paused or not, for every chi including chi == 0, and regardless of queue state or taken liquidity. (Involves: Payout and claim, Underlying Asset, Pause control, Rate accumulator and impairment.)",
+    "rules": [
+      "claim_liveness_independent_of_pause_and_chi"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "claim(owner) does not revert when neither the caller nor the owner is FROZEN, claimableAssetsOf[owner] > 0, and the asset transfer to the owner does not revert. This holds paused or not, for every chi including chi == 0, and regardless of queue state or taken liquidity. (Involves: Payout and claim, Underlying Asset, Pause control, Rate accumulator and impairment.)",
+        "rules": [
+          "claim_liveness_independent_of_pause_and_chi"
+        ]
+      }
+    ],
+    "rule_status": {
+      "claim_liveness_independent_of_pause_and_chi": "verified"
+    },
+    "required_invariants": {
+      "claim_liveness_independent_of_pause_and_chi": [
+        "invariants.spec:total_claimable_equals_sum_of_claimable",
+        "invariants.spec:claimable_assets_are_backed",
+        "payouts-and-liquidity.spec:no_claimable_for_vault_or_zero_address"
+      ]
+    },
+    "prior_runs": [],
+    "final_status": "verified",
+    "rule_links": {
+      "claim_liveness_independent_of_pause_and_chi": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+    },
+    "unit_status": "ACCEPTED"
+  },
+  "claims_unaffected_by_rate_and_impairment": {
+    "id": "U-14",
+    "description": "drip, setVSR, impair and changes of nowChi() leave every claimableAssetsOf[a] and totalClaimable unchanged. (Involves: Payout and claim, Rate accumulator and impairment.)",
+    "rules": [
+      "claims_unaffected_by_rate_and_impairment",
+      "claims_unaffected_by_price_changes"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "drip, setVSR, impair ... leave every claimableAssetsOf[a] and totalClaimable unchanged",
+        "rules": [
+          "claims_unaffected_by_rate_and_impairment"
+        ],
+        "status": "verified"
+      },
+      {
+        "number": 2,
+        "text": "changes of nowChi() leave every claimableAssetsOf[a] and totalClaimable unchanged",
+        "rules": [
+          "claims_unaffected_by_price_changes"
+        ],
+        "status": "verified"
+      }
+    ],
+    "rule_status": {
+      "claims_unaffected_by_rate_and_impairment": "verified",
+      "claims_unaffected_by_price_changes": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [],
+    "final_status": "verified",
+    "rule_links": {
+      "claims_unaffected_by_rate_and_impairment": "https://prover.certora.com/output/7508195/2a216a34211a4144a7197cbf50f1f161",
+      "claims_unaffected_by_price_changes": "https://prover.certora.com/output/7508195/2a216a34211a4144a7197cbf50f1f161"
+    },
+    "unit_status": "ACCEPTED"
+  },
+  "no_claimable_for_vault_or_zero_address": {
+    "id": "U-15",
+    "description": "claimableAssetsOf[address(this)] == 0 and claimableAssetsOf[address(0)] == 0 at all times.",
+    "rules": [
+      "no_claimable_for_vault_or_zero_address"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "claimableAssetsOf[address(this)] == 0 and claimableAssetsOf[address(0)] == 0 at all times.",
+        "rules": [
+          "no_claimable_for_vault_or_zero_address"
+        ]
+      }
+    ],
+    "rule_status": {
+      "no_claimable_for_vault_or_zero_address": "verified (bounded loop)"
+    },
+    "required_invariants": {
+      "no_claimable_for_vault_or_zero_address": [
+        "payouts-and-liquidity.spec:cancellation_owners_are_ordinary",
+        "payouts-and-liquidity.spec:redeem_owners_are_ordinary",
+        "payouts-and-liquidity.spec:deposit_owners_are_ordinary",
+        "invariants.spec:reserved_accounts_stay_unregistered"
+      ]
+    },
+    "prior_runs": [],
+    "final_status": "verified (bounded loop)",
+    "rule_links": {
+      "no_claimable_for_vault_or_zero_address": "https://prover.certora.com/output/7508195/b19b4b97a7244ca0b60cd0a4af01bf20"
+    },
+    "bounded_loop": "Holds only for executions within the optimistic unroll of loop_iter 3 (at most four loop bodies per processor call), threat_model.md:221: no_claimable_for_vault_or_zero_address (processor preservation steps).",
+    "unit_status": "ACCEPTED"
+  },
+  "claim_outcome_independent_of_caller": {
+    "id": "U-16",
+    "description": "From the same state, claim(owner) by two different non-FROZEN callers C1 and C2 either both revert or both succeed. When they succeed, the end states are identical. (Involves: Payout and claim, Account status (compliance).)",
+    "rules": [
+      "claim_outcome_independent_of_caller"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "From the same state, claim(owner) by two different non-FROZEN callers C1 and C2 either both revert or both succeed. When they succeed, the end states are identical. (Involves: Payout and claim, Account status (compliance).)",
+        "rules": [
+          "claim_outcome_independent_of_caller"
+        ]
+      }
+    ],
+    "rule_status": {
+      "claim_outcome_independent_of_caller": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [],
+    "final_status": "verified",
+    "rule_links": {
+      "claim_outcome_independent_of_caller": "https://prover.certora.com/output/7508195/83540a06d65c4a4eaf28dc23d490eeee"
+    },
+    "unit_status": "ACCEPTED"
+  },
+  "zero_asset_fill_neither_reverts_nor_credits": {
+    "id": "U-17",
+    "description": "A fill whose savings redeem amount is zero, or whose payout is zero assets, does not make processPendingRedeems or processPendingDepositCancellations revert, whatever the owner's status. It leaves claimableAssetsOf[owner] and totalClaimable unchanged. (Involves: Payout and claim, Redeem queue and redeem fee, Deposit cancellation queue, Savings Vault.)",
+    "rules": [
+      "zero_asset_cancellation_fill",
+      "zero_asset_redeem_fill"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "does not make processPendingRedeems or processPendingDepositCancellations revert, whatever the owner's status",
+        "rules": [
+          "zero_asset_cancellation_fill",
+          "zero_asset_redeem_fill"
+        ],
+        "status": "verified"
+      },
+      {
+        "number": 2,
+        "text": "It leaves claimableAssetsOf[owner] and totalClaimable unchanged.",
+        "rules": [
+          "zero_asset_cancellation_fill",
+          "zero_asset_redeem_fill"
+        ],
+        "status": "verified"
+      }
+    ],
+    "rule_status": {
+      "zero_asset_cancellation_fill": "verified",
+      "zero_asset_redeem_fill": "verified"
+    },
+    "required_invariants": {
+      "zero_asset_cancellation_fill": [
+        "invariants.spec:heads_within_queue_lengths",
+        "invariants.spec:pending_cancellation_total_matches_queue",
+        "invariants.spec:cancellation_units_only_in_pending_range",
+        "invariants.spec:pending_redeem_total_matches_queue",
+        "invariants.spec:redeem_units_only_in_pending_range",
+        "invariants.spec:vault_balance_equals_pending_redeem_shares",
+        "share-supply.spec:total_supply_equals_sum_of_balances"
+      ],
+      "zero_asset_redeem_fill": [
+        "invariants.spec:heads_within_queue_lengths",
+        "invariants.spec:pending_cancellation_total_matches_queue",
+        "invariants.spec:cancellation_units_only_in_pending_range",
+        "invariants.spec:pending_redeem_total_matches_queue",
+        "invariants.spec:redeem_units_only_in_pending_range",
+        "invariants.spec:vault_balance_equals_pending_redeem_shares",
+        "share-supply.spec:total_supply_equals_sum_of_balances"
+      ]
+    },
+    "prior_runs": [],
+    "final_status": "partial",
+    "rule_links": {
+      "zero_asset_cancellation_fill": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b",
+      "zero_asset_redeem_fill": "https://prover.certora.com/output/7508195/7276d85bed1045a4b9e5cc8118d28a1b"
+    },
+    "narrower": "One-entry calls; revert-freedom proven under non-fill premises: operator caller, no ether, not paused (redeems), vault and savings drips succeed in the block. zero_asset_redeem_fill also computes the fill with non-@withrevert calls to convertToShares(availableLiquidAssets()) and convertToAssets (payouts-process.spec:306-310), which adds the implicit premises nowChi() > 0 and no conversion overflow (A-16). This excludes the reachable chi == 0 state (impair to zero, then unpause; D-8, TS-11), in which every redeem fill pays zero assets and processPendingRedeems reverts in convertToShares (src:427, division by nowChi() at src:919). Per D-8 that revert comes from the zero price, not from the fill, so it is not attributed to the fill; the rule does not cover that state.",
+    "unit_status": "ACCEPTED"
+  },
+  "unit_status": ""
+}

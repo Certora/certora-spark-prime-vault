@@ -1,0 +1,9 @@
+{
+  "same_block_price_moves_only_by_impair": [
+    "initialized_same_block_price_survives_ordinary_calls",
+    "same_block_price_moves_only_by_impair"
+  ],
+  "full_impairment_keeps_exits_open": [
+    "full_impairment_keeps_exits_open"
+  ]
+}

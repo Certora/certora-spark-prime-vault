@@ -1,0 +1,20 @@
+{
+  "component": {
+    "name": "Rate and impairment",
+    "description": "Prices spPRIME, accrues a per-second yield and writes down outstanding claims denominated in vault shares."
+  },
+  "properties": [
+    {
+      "id": "same_block_price_moves_only_by_impair",
+      "sort": "attack_vector",
+      "description": "Inside one block, for every vault method except `impair` (and `upgradeToAndCall`), `nowChi()` is the same before and after the call. This includes `drip` and `setVSR`.",
+      "source": "user"
+    },
+    {
+      "id": "full_impairment_keeps_exits_open",
+      "sort": "safety_property",
+      "description": "For `claim`, `transfer`, `transferFrom`, `requestDepositCancellation` and `processPendingDepositCancellations`: if the call succeeds from a state with `chi > 0`, the same call succeeds from the state that differs only by `chi == 0`.",
+      "source": "user"
+    }
+  ]
+}

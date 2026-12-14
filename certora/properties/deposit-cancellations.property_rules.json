@@ -1,0 +1,240 @@
+{
+  "cancellation_request_keeps_deposit_owner": {
+    "id": "P-15",
+    "description": "For every caller, including `OPERATOR_ROLE` and an operator that owns the request, the cancellation entry created by `requestDepositCancellation(id, s)` has the owner of deposit request `id`.",
+    "rules": [
+      "cancellation_inherits_original_owner"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "For every caller, including `OPERATOR_ROLE` and an operator that owns the request, the cancellation entry created by `requestDepositCancellation(id, s)` has the owner of deposit request `id`.",
+        "rules": [
+          "cancellation_inherits_original_owner"
+        ]
+      }
+    ],
+    "rule_status": {
+      "cancellation_inherits_original_owner": "verified"
+    },
+    "required_invariants": {},
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/d1e2e434c4e54ee1b879360a3382ed1b",
+        "iteration": 1,
+        "rules": {
+          "cancellation_inherits_original_owner": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/5f146f43a16e4dd1b63212a87e507c0f",
+        "iteration": "r2-5 final full run",
+        "rules": {
+          "cancellation_inherits_original_owner": {
+            "VERIFIED": 1
+          }
+        }
+      }
+    ],
+    "final_status": "verified",
+    "unit_status": "CLOSED_AT_CAP",
+    "unit_status_note": "CLOSED_AT_CAP: last judge verdict REJECT (judge-round2.md, documentation only; the three changes were made afterwards and not re-judged). Last full run: p1 462b98f25b6143b2a57d05544ee2025b, p2 5f146f43a16e4dd1b63212a87e507c0f. Ended by: eligible_cancellation_processing_advances timed out in three runs after principled fixes (skill limit: a rule that timed out twice is not retried by hand) and the Timeout Resolver was unavailable (Runs API refused both keys)."
+  },
+  "cancellation_processing_makes_progress": {
+    "id": "P-25",
+    "description": "`processPendingDepositCancellations(m, n)` by `OPERATOR_ROLE` does not revert, and raises `processedDepositCancellationCount` or lowers the head entry's unfilled shares, when: `m \u2265 1`; `n \u2265 1`; a pending entry exists; `savings.maxRedeem(vault) \u2265 1`; `drip()` does not revert. This holds paused or not, for every `chi` including zero, and when the asset transfer to the head owner reverts.",
+    "rules": [
+      "eligible_cancellation_processing_advances",
+      "one_cancellation_after_sleeve_accrual"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "does not revert",
+        "rules": [
+          "eligible_cancellation_processing_advances",
+          "one_cancellation_after_sleeve_accrual"
+        ],
+        "status": "narrower: proven only for n == 1 (one_cancellation_after_sleeve_accrual, VERIFIED); every n >= 1 (eligible_cancellation_processing_advances) TIMEOUT twice, closed as prover limitation"
+      },
+      {
+        "number": 2,
+        "text": "raises `processedDepositCancellationCount` or lowers the head entry's unfilled shares",
+        "rules": [
+          "eligible_cancellation_processing_advances",
+          "one_cancellation_after_sleeve_accrual"
+        ],
+        "status": "narrower: proven for n == 1 (exact fill amounts); general n TIMEOUT"
+      },
+      {
+        "number": 3,
+        "text": "This holds paused or not, for every `chi` including zero, and when the asset transfer to the head owner reverts.",
+        "rules": [
+          "eligible_cancellation_processing_advances",
+          "one_cancellation_after_sleeve_accrual"
+        ],
+        "status": "covered for n == 1: paused, prime chi, head-owner status and blockedReceiver stay symbolic"
+      }
+    ],
+    "rule_status": {
+      "eligible_cancellation_processing_advances": "timeout (expected-to-fail: prover limitation)",
+      "one_cancellation_after_sleeve_accrual": "verified (narrower: n == 1, sleeve dripped at the processing timestamp before the call; against the SavingsVaultHarness + compoundAtRay model)"
+    },
+    "required_invariants": {
+      "eligible_cancellation_processing_advances": [
+        "invariants.spec:pending_cancellation_total_matches_queue",
+        "invariants.spec:total_claimable_equals_sum_of_claimable",
+        "invariants.spec:claimable_assets_are_backed",
+        "deposit-cancellations.spec:account_status_stays_readable (helper rule, via requireReadableStatus)"
+      ],
+      "one_cancellation_after_sleeve_accrual": [
+        "invariants.spec:pending_cancellation_total_matches_queue",
+        "invariants.spec:total_claimable_equals_sum_of_claimable",
+        "invariants.spec:claimable_assets_are_backed",
+        "deposit-cancellations.spec:account_status_stays_readable (helper rule, via requireReadableStatus)"
+      ]
+    },
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/d1e2e434c4e54ee1b879360a3382ed1b",
+        "iteration": 1,
+        "rules": {
+          "eligible_cancellation_processing_advances": {
+            "VIOLATED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/01fcada4c4c64966912450b92e29a570",
+        "iteration": "r2-1",
+        "rules": {
+          "eligible_cancellation_processing_advances": {
+            "VIOLATED": 1
+          },
+          "one_cancellation_after_sleeve_accrual": {
+            "VIOLATED": 1
+          }
+        },
+        "note": "enum fixed; CEX: block.timestamp >= 2^64 wraps sleeve rho; one-entry rule: unbounded holder balances via usum snapshot"
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/c26c8853d0ff4257b09be7fe80717646",
+        "iteration": "r2-2",
+        "rules": {
+          "eligible_cancellation_processing_advances": {
+            "VIOLATED": 1
+          },
+          "one_cancellation_after_sleeve_accrual": {
+            "VERIFIED": 1
+          }
+        },
+        "note": "4th unrolled iteration read an owner with an undeclared status byte"
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/314acb078f934b5abdf36fde74bd257e",
+        "iteration": "r2-3",
+        "rules": {
+          "eligible_cancellation_processing_advances": {
+            "TIMEOUT": 1
+          },
+          "account_status_stays_readable": {
+            "VERIFIED": 29
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/14ae57ddd9a6490f85dfdbdfdaa5edcb",
+        "iteration": "r2-4",
+        "rules": {
+          "eligible_cancellation_processing_advances": {
+            "TIMEOUT": 1
+          }
+        },
+        "note": "forall balance bound dropped, smt_timeout 1500"
+      },
+      {
+        "url": {
+          "p1": "https://prover.certora.com/output/7508195/462b98f25b6143b2a57d05544ee2025b",
+          "p2": "https://prover.certora.com/output/7508195/5f146f43a16e4dd1b63212a87e507c0f"
+        },
+        "iteration": "r2-5 final full run",
+        "rules": {
+          "eligible_cancellation_processing_advances": {
+            "TIMEOUT": 1
+          },
+          "one_cancellation_after_sleeve_accrual": {
+            "VERIFIED": 1
+          },
+          "account_status_stays_readable": {
+            "VERIFIED": 29
+          }
+        }
+      }
+    ],
+    "final_status": "partial",
+    "narrower": [
+      "n == 1 only is proven (one_cancellation_after_sleeve_accrual); clauses 1-3 for n > 1 unproven (TIMEOUT)",
+      "both rules: block.timestamp <= 2^64 (rho stored as uint64 in sleeve and vault)",
+      "one_cancellation_after_sleeve_accrual: the sleeve is dripped at the processing timestamp before the call (the `livePrice <= max_uint192` conjunct at spec:142 is implied by checked nowChi arithmetic and narrows nothing)"
+    ],
+    "unit_status": "CLOSED_AT_CAP",
+    "unit_status_note": "CLOSED_AT_CAP: last judge verdict REJECT (judge-round2.md, documentation only; the three changes were made afterwards and not re-judged). Last full run: p1 462b98f25b6143b2a57d05544ee2025b, p2 5f146f43a16e4dd1b63212a87e507c0f. Ended by: eligible_cancellation_processing_advances timed out in three runs after principled fixes (skill limit: a rule that timed out twice is not retried by hand) and the Timeout Resolver was unavailable (Runs API refused both keys)."
+  },
+  "registered_owner_can_always_cancel_own_deposit": {
+    "id": "P-28",
+    "description": "`requestDepositCancellation(id, s)` does not revert when: the caller owns pending deposit request `id`; the caller is `REGISTERED`; the request has `u > 0` unfilled savings shares; and `s == u`, or `minDepositCancellation \u2264 s < u`; queue length and pending sums do not overflow. This holds paused or not, and for every `chi` including zero.",
+    "rules": [
+      "eligible_registered_owner_can_cancel"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "`requestDepositCancellation(id, s)` does not revert",
+        "rules": [
+          "eligible_registered_owner_can_cancel"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "This holds paused or not, and for every `chi` including zero.",
+        "rules": [
+          "eligible_registered_owner_can_cancel"
+        ]
+      }
+    ],
+    "rule_status": {
+      "eligible_registered_owner_can_cancel": "verified"
+    },
+    "required_invariants": {
+      "eligible_registered_owner_can_cancel": [
+        "invariants.spec:pending_deposit_total_matches_queue"
+      ]
+    },
+    "prior_runs": [
+      {
+        "url": "https://prover.certora.com/output/7508195/d1e2e434c4e54ee1b879360a3382ed1b",
+        "iteration": 1,
+        "rules": {
+          "eligible_registered_owner_can_cancel": {
+            "VERIFIED": 1
+          }
+        }
+      },
+      {
+        "url": "https://prover.certora.com/output/7508195/5f146f43a16e4dd1b63212a87e507c0f",
+        "iteration": "r2-5 final full run",
+        "rules": {
+          "eligible_registered_owner_can_cancel": {
+            "VERIFIED": 1
+          }
+        }
+      }
+    ],
+    "final_status": "verified",
+    "unit_status": "CLOSED_AT_CAP",
+    "unit_status_note": "CLOSED_AT_CAP: last judge verdict REJECT (judge-round2.md, documentation only; the three changes were made afterwards and not re-judged). Last full run: p1 462b98f25b6143b2a57d05544ee2025b, p2 5f146f43a16e4dd1b63212a87e507c0f. Ended by: eligible_cancellation_processing_advances timed out in three runs after principled fixes (skill limit: a rule that timed out twice is not retried by hand) and the Timeout Resolver was unavailable (Runs API refused both keys)."
+  },
+  "unit_status": ""
+}

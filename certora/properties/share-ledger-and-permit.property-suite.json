@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "Share ledger and permit",
+    "description": "Tracks transferable vault shares and delegated spending authority, including EIP-712 authorizations."
+  },
+  "properties": [
+    {
+      "id": "shares_leave_only_with_owner_consent",
+      "sort": "safety_property",
+      "description": "For every vault method and every account `a` other than the vault: if `balanceOf[a]` falls, the caller is `a`, or the caller's allowance from `a` before the call was at least the decrease.",
+      "source": "user"
+    },
+    {
+      "id": "self_transfer_changes_nothing",
+      "sort": "safety_property",
+      "description": "A successful `transfer` or `transferFrom` whose sender and receiver are the same account leaves that account's balance and `totalSupply` unchanged.",
+      "source": "user"
+    },
+    {
+      "id": "eoa_permit_binds_signed_terms",
+      "sort": "safety_property",
+      "description": "From the same state, two successful signature-bytes `permit` calls for the same owner without code and the same signature bytes have the same spender, value and deadline. A successful `permit` raises the owner's nonce by exactly one.",
+      "source": "user"
+    },
+    {
+      "id": "contract_owner_permit_requires_magic_value",
+      "sort": "safety_property",
+      "description": "For an owner with code, `permit` succeeds only if the owner's `isValidSignature` static call succeeds and returns at least 32 bytes that decode to the ERC-1271 magic value.",
+      "source": "user"
+    },
+    {
+      "id": "transfer_from_requires_allowance_for_any_amount",
+      "sort": "attack_vector",
+      "description": "`transferFrom(from, to, amount)` reverts when the caller is not `from` and `allowance[from][caller]` is zero, for every amount including zero and for every `from` including `address(0)`.",
+      "source": "user"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "component": {
+    "name": "Deposits",
+    "description": "Admits registered asset deposits into a FIFO of savings shares and converts settled quantities into vault shares."
+  },
+  "properties": [
+    {
+      "id": "request_owner_is_immutable",
+      "sort": "safety_property",
+      "description": "For every method, every queue and every entry with nonzero unfilled shares before and after the call, its owner is the same before and after.",
+      "source": "user"
+    },
+    {
+      "id": "request_shares_never_increase",
+      "sort": "safety_property",
+      "description": "For every method, every queue and every index below the queue length before the call, the entry's unfilled shares do not increase.",
+      "source": "user"
+    },
+    {
+      "id": "split_deposit_fill_never_mints_more",
+      "sort": "attack_vector",
+      "description": "From the same state and block: if one `processPendingDeposits` call fills `x` savings shares of the head request, and instead two calls fill `x1` then `x2` with `x1 + x2 = x`, the two calls mint the owner no more vault shares in total than the one call.",
+      "source": "user"
+    },
+    {
+      "id": "deposit_processing_makes_progress",
+      "sort": "safety_property",
+      "description": "`processPendingDeposits(m, n)` by `OPERATOR_ROLE` does not revert, and raises `processedDepositCount` or lowers the head entry's unfilled shares, when: not paused; `m \u2265 1`; `n \u2265 1`; a pending entry exists; every non-cancelled entry among the first `n` pending entries has a `REGISTERED` owner; `nowChi() > 0`; `savings.convertToShares(convertToAssets(availableCapacity())) \u2265 1`; `drip()` does not revert; A-16 holds.",
+      "source": "user"
+    },
+    {
+      "id": "unprivileged_call_cannot_block_processing",
+      "sort": "attack_vector",
+      "description": "For each of the three `process*` functions: if the call with given arguments succeeds from a state with `nowChi() > 0`, it also succeeds, in the same block, after any single call made by an account that holds no role. A-16 holds.",
+      "source": "user"
+    },
+    {
+      "id": "operator_can_unblock_deposit_queue",
+      "sort": "safety_property",
+      "description": "Start: not paused; the head deposit request has nonzero shares and an owner that is not `REGISTERED`. Step 1: an operator cancels the head in full. Step 2: an operator calls `processPendingDeposits(0, 1)`. Step 2 does not revert when `drip()` does not revert and A-16 holds, and `processedDepositCount` rises by one.",
+      "source": "user"
+    },
+    {
+      "id": "queue_heads_and_lengths_never_decrease",
+      "sort": "safety_property",
+      "description": "No vault method decreases `processedDepositCount`, `processedDepositCancellationCount`, `processedRedeemCount`, or the length of any of the three queues.",
+      "source": "user"
+    },
+    {
+      "id": "deposit_filled_before_impair_bears_no_prior_loss",
+      "sort": "attack_vector",
+      "description": "Start: not paused; a non-cancelled deposit request of `REGISTERED` owner E is at the head; capacity is free; `L` is admissible in both runs. Run A: `processPendingDeposits`; `pause`; `impair(L)`. Run B: `pause`; `impair(L)`; `unpause`; `processPendingDeposits` with the same arguments. E's share value at the end of A is at least E's share value at the end of B, minus the T-2 and T-5 bounds.",
+      "source": "user"
+    },
+    {
+      "id": "new_requests_have_nonzero_shares",
+      "sort": "safety_property",
+      "description": "Every entry appended by `requestDeposit`, `requestDepositCancellation` or `requestRedeem` has nonzero shares.",
+      "source": "user"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# Deposits review, round 1
+
+- **REJECT.** P-21 checks a narrower set of queue histories than the supplied property. P-37 has a recorded coverage gap. No final prover verdict was available at review time.
+
+1. **Code smells.** P-21 uses equality between the decrease in the aggregate queue and the decrease of one entry as a precondition. That equality excludes ordinary fills of later entries. The progress rule uses a saved state for its `drip` preflight and explicitly retains the revert result.
+2. **CVL guidelines.** The relevant method calls and actual arguments are present. The component mapping needs each independently stated clause and rule's status, including a reason beside P-37's empty list. The local spec tags identify the rules.
+3. **Preconditions.** P-23 and P-29 rely on correct queue mirrors. P-23 also uses correct supply accounting. These are dependencies until the matching invariant run succeeds. The model can start with external balances exceeding supply, a capacity above the real setter's maximum, or a stale sleeve accrual state. Check any liveness violation against these facts before classifying it.
+4. **Overconstrained inputs.** P-21's two aggregate-equality conditions require every positive fill to belong to the initial head. The property allows a call also to process later requests and compares the owner's total issuance. Remove both equalities and measure that owner's mint amount, or mark the narrower claim and leave the general claim open. P-29 reuses one operator for both actions. A second operator environment with the same block can cover the stated actor choice.
+5. **External models.** Sleeve conversions execute contract code. The scene's total `_rpow` summary omits reverts in the exponential routine. Three optimistic loop iterations discard longer paths. Keep model-dependent and bounded results explicit when describing liveness coverage.
+6. **Manifest errors.** No contradiction identified in the intended directions of the assertions. A failure from an arbitrary state or an unproved invariant still requires classification.
+7. **Meaningful interaction.** The checked values come from real vault calls, array entries, counters, balances and reversion. No issue.
+8. **Property coverage.** P-21 is partial for the reason above. P-37 has no executable rule. Retain the gap in the report. P-16, P-17 and P-31 span the three queues. The non-payable call environment and same-state comparison for P-27 match their purpose. Completed semantic verdicts remain pending.

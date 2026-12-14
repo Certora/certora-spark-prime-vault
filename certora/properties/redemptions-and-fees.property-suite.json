@@ -1,0 +1,44 @@
+{
+  "component": {
+    "name": "Redemptions and fees",
+    "description": "Escrows net vault shares, burns the fee up front and retires queued shares in FIFO order."
+  },
+  "properties": [
+    {
+      "id": "deposit_redeem_round_trip_creates_no_value",
+      "sort": "attack_vector",
+      "description": "Start: user U has no pending request and no claimable assets. In one block: U `requestDeposit(a)`; operator `processPendingDeposits`; U `requestRedeem` of the shares just minted to U; operator `processPendingRedeems`. Then U's asset balance plus claimable assets is at most U's asset balance at the start.",
+      "source": "user"
+    },
+    {
+      "id": "redeem_fill_burns_exactly_filled_shares",
+      "sort": "safety_property",
+      "description": "In `processPendingRedeems`, the decrease of `totalSupply` equals the decrease of `pendingRedeemShares`. So no fee is taken at fill time, and a fee change after the request does not touch it.",
+      "source": "user"
+    },
+    {
+      "id": "queued_redeemer_bears_impairment_like_holder",
+      "sort": "safety_property",
+      "description": "Start: not paused, `redeemFeeRate == 0`, enough liquidity, holder R with `s` shares, all steps in one block. Run A: R `requestRedeem(s)`; `pause`; `impair(L)`; `unpause`; `processPendingRedeems`. Run B: `pause`; `impair(L)`; `unpause`; R `requestRedeem(s)`; `processPendingRedeems`. R's proceeds (direct plus claimable) are equal in both runs.",
+      "source": "user"
+    },
+    {
+      "id": "split_redeem_fill_never_pays_more",
+      "sort": "attack_vector",
+      "description": "From the same state and block: if one `processPendingRedeems` call burns `x` shares of the head request, and instead two calls burn `x1` then `x2` with `x1 + x2 = x`, the two calls pay the owner no more assets (direct plus claimable) in total than the one call.",
+      "source": "user"
+    },
+    {
+      "id": "redeem_processing_makes_progress",
+      "sort": "safety_property",
+      "description": "`processPendingRedeems(m, n)` by `OPERATOR_ROLE` does not revert, and raises `processedRedeemCount` or lowers the head entry's unfilled shares, when: not paused; `m \u2265 1`; `n \u2265 1`; a pending entry exists; `nowChi() > 0`; `convertToShares(availableLiquidAssets()) \u2265 1`; `drip()` does not revert; A-16 holds. This holds when the asset transfer to the head owner reverts, when the head has zero net shares (fee-only entry), and when a fill rounds to zero savings shares.",
+      "source": "user"
+    },
+    {
+      "id": "self_funded_exit_does_not_shift_impairment",
+      "sort": "attack_vector",
+      "description": "Start: not paused; free backing \u2264 0; holder M is `REGISTERED`, holds no role, and has balance \u2265 `r` \u2265 `minRedeem`; H is another holder that takes no action; operator, pauser and loss manager are distinct honest callers; all steps in one block; `L` is admissible in both runs. Run A: M `requestRedeem(r)`; `pause`; `impair(L)`. Run B: M `requestRedeem(r)`; M `requestDeposit(a)`; operator `processPendingRedeems`; `pause`; `impair(L)`. H's asset value `convertToAssets(balanceOf(H))` after B is at least H's asset value after A, minus the T-5 bound.",
+      "source": "user"
+    }
+  ]
+}

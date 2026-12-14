@@ -1,0 +1,47 @@
+[
+  {
+    "title": "total_supply_equals_sum_of_balances",
+    "sort": "invariant",
+    "description": "`totalSupply` equals the sum of `balanceOf` over all accounts."
+  },
+  {
+    "title": "vault_balance_equals_pending_redeem_shares",
+    "sort": "invariant",
+    "description": "`balanceOf[vault]` equals `pendingRedeemShares`."
+  },
+  {
+    "title": "pending_deposit_total_matches_queue",
+    "sort": "invariant",
+    "description": "`pendingDepositSavingsShares` equals the sum of unfilled shares of deposit entries at index ≥ `processedDepositCount`."
+  },
+  {
+    "title": "pending_cancellation_total_matches_queue",
+    "sort": "invariant",
+    "description": "`pendingCancelledDepositSavingsShares` equals the sum of unfilled shares of cancellation entries at index ≥ `processedDepositCancellationCount`."
+  },
+  {
+    "title": "pending_redeem_total_matches_queue",
+    "sort": "invariant",
+    "description": "`pendingRedeemShares` equals the sum of unfilled shares of redeem entries at index ≥ `processedRedeemCount`."
+  },
+  {
+    "title": "total_claimable_equals_sum_of_claimable",
+    "sort": "invariant",
+    "description": "`totalClaimable` equals the sum of `claimableAssetsOf` over all accounts."
+  },
+  {
+    "title": "claimable_assets_are_backed",
+    "sort": "invariant",
+    "description": "The vault's asset balance is at least `totalClaimable`."
+  },
+  {
+    "title": "processed_entries_are_empty_and_heads_in_range",
+    "sort": "invariant",
+    "description": "In each queue, the head counter is at most the queue length, and every entry below it has zero shares."
+  },
+  {
+    "title": "rate_state_is_sane",
+    "sort": "invariant",
+    "description": "`RAY ≤ minVSR ≤ maxVSR ≤ MAX_VSR`, `RAY ≤ vsr ≤ MAX_VSR`, and both fee rates are at most `MAX_REDEEM_FEE`. The live `vsr` need not be inside the live bounds, and the live fee need not be at most the live maximum."
+  }
+]

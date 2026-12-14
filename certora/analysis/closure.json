@@ -1,0 +1,75 @@
+{
+  "main_contract": "src/SparkPrimeVault.sol:SparkPrimeVault",
+  "target_commit": "f9535237beccad550b36e03799b8896bb1bfe483",
+  "upstream_prime_source_commit": "a8f3d6283d0e10122b99f780cdfa325efedb5f0e",
+  "scene": [
+    {
+      "contract": "SparkPrimeVault",
+      "file": "src/SparkPrimeVault.sol",
+      "kind": "main implementation"
+    },
+    {
+      "contract": "SavingsVaultHarness",
+      "file": "certora/harnesses/SavingsVaultHarness.sol",
+      "kind": "direct savings dependency projection",
+      "derived_from": {
+        "repository": "https://github.com/sparkdotfi/spark-vaults-v2",
+        "tag": "v1.0.1",
+        "commit": "0a686ba2fcf874bc1542171a323779ba73ac2dc5",
+        "path": "src/SparkVault.sol",
+        "url": "https://github.com/sparkdotfi/spark-vaults-v2/blob/0a686ba2fcf874bc1542171a323779ba73ac2dc5/src/SparkVault.sol"
+      },
+      "source_ranges": {
+        "savings_share_transfers": "173–222",
+        "deposit_and_redeem": "277–280,301–306,414–474",
+        "conversion_and_liquidity": "319–325,345–358,384–385,392–393",
+        "accrual": "152–167,406–408,537–560"
+      }
+    },
+    {
+      "contract": "AssetHarness",
+      "file": "certora/harnesses/AssetHarness.sol",
+      "kind": "plain ERC20 model with one optional blocked receiver",
+      "basis": "design.md §3 A-8 to A-10, A-14 to A-16; threat_model.md §6 P-26"
+    }
+  ],
+  "required_links": {
+    "SparkPrimeVault.savings": "SavingsVaultHarness",
+    "SparkPrimeVault.asset": "AssetHarness",
+    "SavingsVaultHarness.asset": "AssetHarness",
+    "AssetHarness.primeVault": "SparkPrimeVault",
+    "AssetHarness.savingsVault": "SavingsVaultHarness"
+  },
+  "deployment_note": "The normal deployment initializes through ERC1967Proxy (test/TestBase.t.sol:108–116). Verify initialized implementation state in proxy context or explicitly report the approximation. A direct implementation constructor disables its own initializer. Delegatecall through the upgrade boundary is a separate trusted boundary; successor implementation behavior and storage compatibility are outside scope.",
+  "further_external_calls": [
+    "ERC1271 isValidSignature static call. Model signer responses separately for permit properties; no mutable callback.",
+    "UUPS upgrade target interface and optional delegatecall. Restrict conclusions to current implementation and authorization."
+  ],
+  "inlined_dependencies": [
+    "ERC1967Utils",
+    "SafeERC20",
+    "AccessControlEnumerableUpgradeable",
+    "AccessControlUpgradeable",
+    "Initializable",
+    "UUPSUpgradeable and their imported libraries"
+  ],
+  "phase3_model_assumptions": [
+    "Use one instance of each listed contract, with distinct nonzero addresses. The prime address in AssetHarness is the active proxy address if proxy dispatch is modeled explicitly.",
+    "SavingsVaultHarness preserves checked and unchecked conversion, liquidity, accrual, cap, burn, transfer and delegated-spend arithmetic on paths called by SparkPrimeVault. Both the caller and recipient of a deposit must be non-takers. SavingsVaultHarness uses real upstream square-and-multiply. Any later summary or elapsed-time bound applies to each of the two contracts separately.",
+    "The savings model collapses trusted role administration to a model-only manager for cap, taker flags and a new VSR within the absolute legal bounds. These setters represent external environmental transitions; they are not user calls into spPRIME. Hold configuration fixed during same-block comparisons unless a rule explicitly varies it. Omitted functionality includes the external savings proxy, upgrade, permit, mint, withdraw, take and unrelated overloaded entries. ERC20 return-true calls replace SafeERC20 wrappers only on the linked, standard model token.",
+    "The asset has six decimals, exact debits/credits, finite supply fixed at construction, no rebasing, fees or callbacks, and a single receiver restriction. No global asset pause or sender restrictions are modeled. Transfers to the two protected contracts may still fail for genuine insufficient balance/allowance. For P-26 the only varied state is blockedReceiver. The simple model spends allowance on every transferFrom, including initially maximal allowances. A rule relying on repeated deposits must account for available allowance.",
+    "Inductive proofs and liveness from arbitrary symbolic states must separately establish source ledger consistency, valid rates/parameters and the design A-16 magnitude bounds. In particular, do not read an uninitialized savings chi of zero as reachable. No general assumption of funding: maxRedeem and maxWithdraw read the actual linked asset balance.",
+    "The manager and asset controller are trusted environment actors. Scope parametric application methods to SparkPrimeVault. Explicit external configuration may be invoked by the environment only for properties that vary it. The model exposes no arbitrary beneficiary mint, withdrawal or forced debit."
+  ],
+  "local_validation": {
+    "compiler": "solc 0.8.34+commit.80d5c536",
+    "evm_version": "osaka",
+    "optimizer_runs": 200,
+    "checks": "Both harnesses compiled together to ABI and bytecode. Local compilation does not establish a proof verdict."
+  },
+  "verification_summaries": {
+    "token_wrappers": "scene.spec limits safeTransfer to the linked USDC and spUSDC, safeTransferFrom to linked USDC, and forceApprove to linked USDC as used by the target. Each calls the token as the executing contract, sets zero native value, observes exceptions with @withrevert, and explicitly reverts on failure. Since USDC accepts every nonzero spender and rejects a zero spender for all amounts, one direct approval has the same success and state semantics as the forceApprove retry. Raw revert data is outside these properties.",
+    "read_only_signature": "scene-accounting.spec summarizes _isValidSignature only for accounting properties. A call to self cannot return ERC-1271 magic; all other signers admit either bool with no state changes. The dedicated permit unit uses real _isValidSignature and signer dispatch.",
+    "initialization": "The verified deployment fixes the source savings parameter to SavingsVaultHarness and underlying token to AssetHarness. The static dispatch on asset() and decimals() describes that setup."
+  }
+}

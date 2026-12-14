@@ -1,0 +1,21 @@
+{
+  "source_edits": [],
+  "reason": "All ERC-7201 structs reached in the main implementation already carry the standard storage-location tag. The new harnesses are separate verification-only sources.",
+  "checked": [
+    {
+      "file": "lib/oz/contracts/proxy/utils/Initializable.sol",
+      "struct": "InitializableStorage",
+      "namespace": "openzeppelin.storage.Initializable"
+    },
+    {
+      "file": "lib/oz-upgradeable/contracts/access/AccessControlUpgradeable.sol",
+      "struct": "AccessControlStorage",
+      "namespace": "openzeppelin.storage.AccessControl"
+    },
+    {
+      "file": "lib/oz-upgradeable/contracts/access/extensions/AccessControlEnumerableUpgradeable.sol",
+      "struct": "AccessControlEnumerableStorage",
+      "namespace": "openzeppelin.storage.AccessControlEnumerable"
+    }
+  ]
+}

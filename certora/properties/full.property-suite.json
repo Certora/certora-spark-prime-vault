@@ -1,0 +1,15 @@
+{
+  "imports": [
+    "initialization-and-upgrades.property-suite.json",
+    "roles-and-configuration.property-suite.json",
+    "rate-and-impairment.property-suite.json",
+    "deposits.property-suite.json",
+    "deposit-cancellations.property-suite.json",
+    "redemptions-and-fees.property-suite.json",
+    "payouts-and-liquidity.property-suite.json",
+    "account-status.property-suite.json",
+    "share-ledger-and-permit.property-suite.json",
+    "invariants.property-suite.json",
+    "rate-accumulator.property-suite.json"
+  ]
+}

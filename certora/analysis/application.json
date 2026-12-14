@@ -1,0 +1,594 @@
+{
+  "application_type": "Vault",
+  "description": "SparkPrimeVault is an upgradeable vault token with an administered rate and asynchronous queues for deposits, cancellations and redemptions. It holds local liquidity in a savings vault, tracks each claimant in its native unit and can credit a fixed underlying-asset payout when direct delivery is unavailable.",
+  "main_contract": "src/SparkPrimeVault.sol:SparkPrimeVault",
+  "explicit_contracts": [
+    {
+      "name": "SparkPrimeVault",
+      "solidity_identifier": "SparkPrimeVault",
+      "path": "src/SparkPrimeVault.sol",
+      "sort": "singleton",
+      "role": "Application implementation executing in the UUPS proxy storage context. Its inherited access-control and UUPS code and internally called OpenZeppelin library routines are part of this implementation.",
+      "components": [
+        {
+          "name": "Initialization and upgrades",
+          "description": "Establishes an initialized vault proxy and controls its UUPS implementation.",
+          "external_entry_points": [
+            "UPGRADE_INTERFACE_VERSION()",
+            "asset()",
+            "implementation()",
+            "initialize(address,string,string,address,uint256,uint256,uint256)",
+            "proxiableUUID()",
+            "savings()",
+            "upgradeToAndCall(address,bytes)"
+          ],
+          "key_state_variables": [
+            "asset",
+            "savings",
+            "name",
+            "symbol",
+            "decimals",
+            "rho",
+            "chi",
+            "vsr",
+            "minVSR",
+            "maxVSR",
+            "minDeposit",
+            "minDepositCancellation",
+            "minRedeem",
+            "ERC1967 implementation slot",
+            "Initializable version and in-progress flag"
+          ],
+          "requirements": [
+            "The implementation must accept initialization only once on a fresh proxy and lock the deployed implementation against direct initialization.",
+            "The implementation must establish the savings asset, metadata, minima, current time, flat initial rate and designated administrator.",
+            "The implementation must restrict upgrades to the authorized administrator through the active proxy and the UUPS compatibility check."
+          ],
+          "interactions": [
+            "Default administrator",
+            "Savings vault",
+            "Underlying asset",
+            "Roles and configuration",
+            "Rate and impairment",
+            "Share ledger and permit"
+          ]
+        },
+        {
+          "name": "Roles and configuration",
+          "description": "Controls role membership, minimum request sizes, fee ceilings, capacity and emergency pause.",
+          "external_entry_points": [
+            "DEFAULT_ADMIN_ROLE()",
+            "LOSS_MANAGER_ROLE()",
+            "MAX_REDEEM_FEE()",
+            "OPERATOR_ROLE()",
+            "PAUSER_ROLE()",
+            "REDEEM_FEE_SETTER_ROLE()",
+            "TAKER_ROLE()",
+            "UNPAUSER_ROLE()",
+            "WARDEN_ROLE()",
+            "availableCapacity()",
+            "getRoleAdmin(bytes32)",
+            "getRoleMember(bytes32,uint256)",
+            "getRoleMemberCount(bytes32)",
+            "getRoleMembers(bytes32)",
+            "grantRole(bytes32,address)",
+            "hasRole(bytes32,address)",
+            "maxCapacity()",
+            "maxRedeemFeeRate()",
+            "minDeposit()",
+            "minDepositCancellation()",
+            "minRedeem()",
+            "pause()",
+            "paused()",
+            "renounceRole(bytes32,address)",
+            "revokeRole(bytes32,address)",
+            "setCapacity(uint256)",
+            "setMaxRedeemFeeRate(uint256)",
+            "setMinDeposit(uint256)",
+            "setMinDepositCancellation(uint256)",
+            "setMinRedeem(uint256)",
+            "supportsInterface(bytes4)",
+            "unpause()"
+          ],
+          "key_state_variables": [
+            "role memberships and their enumerable sets",
+            "role admins",
+            "maxRedeemFeeRate",
+            "minDeposit",
+            "minDepositCancellation",
+            "minRedeem",
+            "maxCapacity",
+            "paused",
+            "totalSupply"
+          ],
+          "requirements": [
+            "The implementation must enforce each governance and operating authority independently of account status.",
+            "The implementation must apply the documented minimum, capacity and absolute fee-cap input checks prospectively.",
+            "The implementation must leave cancellation and otherwise eligible claims available when paused.",
+            "The implementation must retain the documented administrator recovery path for a vacant operational role while a viable administrator remains."
+          ],
+          "interactions": [
+            "Default administrator",
+            "Operator",
+            "Pause authorities",
+            "Vault users",
+            "Deposits",
+            "Deposit cancellations",
+            "Redemptions and fees",
+            "Payouts and liquidity"
+          ]
+        },
+        {
+          "name": "Rate and impairment",
+          "description": "Prices spPRIME, accrues a per-second yield and writes down outstanding claims denominated in vault shares.",
+          "external_entry_points": [
+            "MAX_VSR()",
+            "RAY()",
+            "assetsOf(address)",
+            "chi()",
+            "convertToAssets(uint256)",
+            "convertToShares(uint256)",
+            "drip()",
+            "impair(uint256)",
+            "maxVSR()",
+            "minVSR()",
+            "nowChi()",
+            "rho()",
+            "setVSR(uint256)",
+            "setVSRBounds(uint256,uint256)",
+            "totalAssets()",
+            "vsr()"
+          ],
+          "key_state_variables": [
+            "chi",
+            "rho",
+            "vsr",
+            "minVSR",
+            "maxVSR",
+            "totalSupply",
+            "balanceOf",
+            "paused"
+          ],
+          "requirements": [
+            "The implementation must settle elapsed time at the previous rate before a new rate takes effect, and quote the current price consistently with accrual.",
+            "The implementation must respect documented rounding and distinguish savings-share, vault-share and asset exposures on a loss.",
+            "The implementation must allow only the loss manager to recognize an admissible positive loss while paused."
+          ],
+          "interactions": [
+            "Operator",
+            "Loss manager",
+            "Default administrator",
+            "Share ledger and permit",
+            "Roles and configuration"
+          ]
+        },
+        {
+          "name": "Deposits",
+          "description": "Admits registered asset deposits into a FIFO of savings shares and converts settled quantities into vault shares.",
+          "external_entry_points": [
+            "getPendingDepositRequest(uint256)",
+            "getPendingDepositRequests(uint256,uint256)",
+            "pendingDepositRequests()",
+            "pendingDepositRequestsLength()",
+            "pendingDepositSavingsShares()",
+            "processPendingDeposits(uint256,uint256)",
+            "processedDepositCount()",
+            "requestDeposit(uint256,uint16)"
+          ],
+          "key_state_variables": [
+            "_depositRequests",
+            "processedDepositCount",
+            "pendingDepositSavingsShares",
+            "minDeposit",
+            "maxCapacity",
+            "accountStatusOf",
+            "totalSupply",
+            "balanceOf"
+          ],
+          "requirements": [
+            "The implementation must attribute the savings shares received from a funded deposit to its requester.",
+            "The implementation must price each fill from its savings exposure and current vault price and respect capacity and both processing budgets.",
+            "The implementation must preserve FIFO precedence, stop at a partial head, and enforce registration at every visited live request."
+          ],
+          "interactions": [
+            "Vault users",
+            "Operator",
+            "Underlying asset",
+            "Savings vault",
+            "Rate and impairment",
+            "Roles and configuration",
+            "Account status",
+            "Share ledger and permit"
+          ]
+        },
+        {
+          "name": "Deposit cancellations",
+          "description": "Moves unfilled deposit quantities into a FIFO of savings-denominated refunds.",
+          "external_entry_points": [
+            "getPendingDepositCancellationRequest(uint256)",
+            "getPendingDepositCancellationRequests(uint256,uint256)",
+            "pendingCancelledDepositSavingsShares()",
+            "pendingDepositCancellationRequests()",
+            "pendingDepositCancellationRequestsLength()",
+            "processPendingDepositCancellations(uint256,uint256)",
+            "processedDepositCancellationCount()",
+            "requestDepositCancellation(uint256,uint256)"
+          ],
+          "key_state_variables": [
+            "_depositRequests",
+            "_depositCancellationRequests",
+            "processedDepositCancellationCount",
+            "pendingDepositSavingsShares",
+            "pendingCancelledDepositSavingsShares",
+            "minDepositCancellation",
+            "accountStatusOf"
+          ],
+          "requirements": [
+            "The implementation must allow the registered owner or an operator acting for that owner to reclassify the unfilled savings shares exactly, including during pause.",
+            "The implementation must apply the partial minimum only when the deposit retains a remainder.",
+            "The implementation must settle refunds for the original owner at savings value within the available redeemable shares, including after full impairment."
+          ],
+          "interactions": [
+            "Vault users",
+            "Operator",
+            "Deposits",
+            "Savings vault",
+            "Rate and impairment",
+            "Account status",
+            "Payouts and liquidity",
+            "Roles and configuration"
+          ]
+        },
+        {
+          "name": "Redemptions and fees",
+          "description": "Escrows net vault shares, burns the fee up front and retires queued shares in FIFO order.",
+          "external_entry_points": [
+            "WAD()",
+            "getPendingRedeemRequest(uint256)",
+            "getPendingRedeemRequests(uint256,uint256)",
+            "pendingRedeemRequests()",
+            "pendingRedeemRequestsLength()",
+            "pendingRedeemShares()",
+            "processPendingRedeems(uint256,uint256)",
+            "processedRedeemCount()",
+            "redeemFeeRate()",
+            "requestRedeem(uint256)",
+            "setRedeemFeeRate(uint256)"
+          ],
+          "key_state_variables": [
+            "_redeemRequests",
+            "processedRedeemCount",
+            "pendingRedeemShares",
+            "minRedeem",
+            "redeemFeeRate",
+            "maxRedeemFeeRate",
+            "totalSupply",
+            "balanceOf",
+            "accountStatusOf"
+          ],
+          "requirements": [
+            "The implementation must charge the rounded-up fee once on the registered owner’s gross request and preserve the resulting net entitlement.",
+            "The implementation must value net escrow at the rate in effect at fill, respect FIFO precedence and apply the current liquidity and processing limits.",
+            "The implementation must round savings-share payouts down and preserve each beneficiary’s direct or credited proceeds according to delivery eligibility."
+          ],
+          "interactions": [
+            "Vault users",
+            "Fee setter",
+            "Operator",
+            "Rate and impairment",
+            "Roles and configuration",
+            "Savings vault",
+            "Account status",
+            "Payouts and liquidity",
+            "Share ledger and permit"
+          ]
+        },
+        {
+          "name": "Payouts and liquidity",
+          "description": "Routes savings redemptions, reserves fallback USDC credits and reports available local liquidity.",
+          "external_entry_points": [
+            "availableLiquidAssets()",
+            "claim(address)",
+            "claimableAssetsOf(address)",
+            "take(uint256)",
+            "totalClaimable()"
+          ],
+          "key_state_variables": [
+            "savings",
+            "asset",
+            "claimableAssetsOf",
+            "totalClaimable",
+            "accountStatusOf"
+          ],
+          "requirements": [
+            "The implementation must credit the original owner exactly for assets received on fallback, and preserve atomicity on a failed fallback.",
+            "The implementation must release an eligible nonzero claim only to its owner and preserve it on a failed transfer.",
+            "The implementation must measure liquid assets by the savings vault’s current withdrawal quote and limit allocation to savings shares the vault holds."
+          ],
+          "interactions": [
+            "Taker",
+            "Vault users",
+            "Savings vault",
+            "Underlying asset",
+            "Account status",
+            "Roles and configuration"
+          ]
+        },
+        {
+          "name": "Account status",
+          "description": "Tracks eligibility for entry, holdings transfers and direct or deferred delivery.",
+          "external_entry_points": [
+            "accountStatusOf(address)",
+            "requestRegistration(address)",
+            "setAccountStatus(address,uint8)"
+          ],
+          "key_state_variables": [
+            "accountStatusOf"
+          ],
+          "requirements": [
+            "The implementation must reserve status changes for the warden and keep the zero address and vault itself at their default status.",
+            "The implementation must allow registration requests without changing status or economic entitlements.",
+            "The implementation must apply current status at the relevant admission, fill, transfer and payout boundaries."
+          ],
+          "interactions": [
+            "Warden",
+            "Vault users",
+            "Roles and configuration"
+          ]
+        },
+        {
+          "name": "Share ledger and permit",
+          "description": "Tracks transferable vault shares and delegated spending authority, including EIP-712 authorizations.",
+          "external_entry_points": [
+            "DOMAIN_SEPARATOR()",
+            "PERMIT_TYPEHASH()",
+            "allowance(address,address)",
+            "approve(address,uint256)",
+            "balanceOf(address)",
+            "decimals()",
+            "name()",
+            "nonces(address)",
+            "permit(address,address,uint256,uint256,bytes)",
+            "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
+            "symbol()",
+            "totalSupply()",
+            "transfer(address,uint256)",
+            "transferFrom(address,address,uint256)",
+            "version()"
+          ],
+          "key_state_variables": [
+            "balanceOf",
+            "totalSupply",
+            "allowance",
+            "nonces",
+            "name",
+            "symbol",
+            "decimals",
+            "accountStatusOf"
+          ],
+          "requirements": [
+            "The implementation must conserve share supply across transfers and enforce documented balance, freeze, destination and delegated spending restrictions.",
+            "The implementation must bind a permit to the owner, spender, value, nonce, deadline and verifying domain, accepting only the authorized signature route.",
+            "The implementation must preserve unrelated holdings, credits and allowances when an owner authorizes a spender."
+          ],
+          "interactions": [
+            "Vault users",
+            "Contract signer",
+            "Account status",
+            "Deposits",
+            "Redemptions and fees"
+          ]
+        }
+      ],
+      "method_selectors": {
+        "DEFAULT_ADMIN_ROLE()": "0xa217fddf",
+        "DOMAIN_SEPARATOR()": "0x3644e515",
+        "LOSS_MANAGER_ROLE()": "0xe4952a13",
+        "MAX_REDEEM_FEE()": "0x26ac1d56",
+        "MAX_VSR()": "0x5cc66269",
+        "OPERATOR_ROLE()": "0xf5b541a6",
+        "PAUSER_ROLE()": "0xe63ab1e9",
+        "PERMIT_TYPEHASH()": "0x30adf81f",
+        "RAY()": "0x552033c4",
+        "REDEEM_FEE_SETTER_ROLE()": "0xb69ef52a",
+        "TAKER_ROLE()": "0xf65de94a",
+        "UNPAUSER_ROLE()": "0xfb1bb9de",
+        "UPGRADE_INTERFACE_VERSION()": "0xad3cb1cc",
+        "WAD()": "0x6a146024",
+        "WARDEN_ROLE()": "0x471d2b1e",
+        "accountStatusOf(address)": "0xd9625752",
+        "allowance(address,address)": "0xdd62ed3e",
+        "approve(address,uint256)": "0x095ea7b3",
+        "asset()": "0x38d52e0f",
+        "assetsOf(address)": "0x2c62fa10",
+        "availableCapacity()": "0xa21bc3fb",
+        "availableLiquidAssets()": "0xdbe78680",
+        "balanceOf(address)": "0x70a08231",
+        "chi()": "0xc92aecc4",
+        "claim(address)": "0x1e83409a",
+        "claimableAssetsOf(address)": "0xe7beaf9d",
+        "convertToAssets(uint256)": "0x07a2d13a",
+        "convertToShares(uint256)": "0xc6e6f592",
+        "decimals()": "0x313ce567",
+        "drip()": "0x9f678cca",
+        "getPendingDepositCancellationRequest(uint256)": "0xa0173461",
+        "getPendingDepositCancellationRequests(uint256,uint256)": "0x94b130d8",
+        "getPendingDepositRequest(uint256)": "0xee204e45",
+        "getPendingDepositRequests(uint256,uint256)": "0x36543874",
+        "getPendingRedeemRequest(uint256)": "0x5067ef3b",
+        "getPendingRedeemRequests(uint256,uint256)": "0x3dffcbb5",
+        "getRoleAdmin(bytes32)": "0x248a9ca3",
+        "getRoleMember(bytes32,uint256)": "0x9010d07c",
+        "getRoleMemberCount(bytes32)": "0xca15c873",
+        "getRoleMembers(bytes32)": "0xa3246ad3",
+        "grantRole(bytes32,address)": "0x2f2ff15d",
+        "hasRole(bytes32,address)": "0x91d14854",
+        "impair(uint256)": "0x8318369e",
+        "implementation()": "0x5c60da1b",
+        "initialize(address,string,string,address,uint256,uint256,uint256)": "0xbd007016",
+        "maxCapacity()": "0x59b6a0c9",
+        "maxRedeemFeeRate()": "0xeecadaac",
+        "maxVSR()": "0x6bb8123c",
+        "minDeposit()": "0x41b3d185",
+        "minDepositCancellation()": "0x7fd384d5",
+        "minRedeem()": "0xb029b271",
+        "minVSR()": "0x7caff8cf",
+        "name()": "0x06fdde03",
+        "nonces(address)": "0x7ecebe00",
+        "nowChi()": "0x4ab65039",
+        "pause()": "0x8456cb59",
+        "paused()": "0x5c975abb",
+        "pendingCancelledDepositSavingsShares()": "0x14fab130",
+        "pendingDepositCancellationRequests()": "0x924237e9",
+        "pendingDepositCancellationRequestsLength()": "0x9bff2d2a",
+        "pendingDepositRequests()": "0x3980bf77",
+        "pendingDepositRequestsLength()": "0x366aa9c3",
+        "pendingDepositSavingsShares()": "0xd43cb01d",
+        "pendingRedeemRequests()": "0x53d39351",
+        "pendingRedeemRequestsLength()": "0xf28702d1",
+        "pendingRedeemShares()": "0x9bf2ae82",
+        "permit(address,address,uint256,uint256,bytes)": "0x9fd5a6cf",
+        "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)": "0xd505accf",
+        "processPendingDepositCancellations(uint256,uint256)": "0x00eb99a4",
+        "processPendingDeposits(uint256,uint256)": "0xd376c298",
+        "processPendingRedeems(uint256,uint256)": "0x068aee76",
+        "processedDepositCancellationCount()": "0xbab62d80",
+        "processedDepositCount()": "0x4986ad99",
+        "processedRedeemCount()": "0x65f371f9",
+        "proxiableUUID()": "0x52d1902d",
+        "redeemFeeRate()": "0x5872e6fa",
+        "renounceRole(bytes32,address)": "0x36568abe",
+        "requestDeposit(uint256,uint16)": "0x3ef05583",
+        "requestDepositCancellation(uint256,uint256)": "0xe5d193ad",
+        "requestRedeem(uint256)": "0xaa2f892d",
+        "requestRegistration(address)": "0xe9b6bfe3",
+        "revokeRole(bytes32,address)": "0xd547741f",
+        "rho()": "0x20aba08b",
+        "savings()": "0xc86d6ae4",
+        "setAccountStatus(address,uint8)": "0x0ad2b0a1",
+        "setCapacity(uint256)": "0x91915ef8",
+        "setMaxRedeemFeeRate(uint256)": "0x7fca6acc",
+        "setMinDeposit(uint256)": "0x8fcc9cfb",
+        "setMinDepositCancellation(uint256)": "0x0781bb18",
+        "setMinRedeem(uint256)": "0x0ea5ff60",
+        "setRedeemFeeRate(uint256)": "0x21e822c5",
+        "setVSR(uint256)": "0xe172e342",
+        "setVSRBounds(uint256,uint256)": "0x1d61ede6",
+        "supportsInterface(bytes4)": "0x01ffc9a7",
+        "symbol()": "0x95d89b41",
+        "take(uint256)": "0x4fd9efc4",
+        "totalAssets()": "0x01e1d114",
+        "totalClaimable()": "0x4838ed19",
+        "totalSupply()": "0x18160ddd",
+        "transfer(address,uint256)": "0xa9059cbb",
+        "transferFrom(address,address,uint256)": "0x23b872dd",
+        "unpause()": "0x3f4ba83a",
+        "upgradeToAndCall(address,bytes)": "0x4f1ef286",
+        "version()": "0x54fd4d50",
+        "vsr()": "0x1e7b14d3"
+      }
+    }
+  ],
+  "external_actors": [
+    {
+      "name": "Vault users",
+      "role": "Hold vault shares, wait in queues, receive proceeds and authorize spenders.",
+      "assumptions": [
+        "Users are untrusted in every account status. One address may be a holder, depositor, canceller, redeemer and claimant.",
+        "Users choose their authorized calls and timing, including donations. Status and protocol role membership are independent."
+      ],
+      "interface_path": "src/ISparkPrimeVault.sol"
+    },
+    {
+      "name": "Default administrator",
+      "role": "Configures bounds and minima, manages memberships and authorizes upgrades.",
+      "assumptions": [
+        "Trusted to follow the documented procedure. Successor bytecode and storage-layout changes are outside the model."
+      ],
+      "interface_path": "src/ISparkPrimeVault.sol"
+    },
+    {
+      "name": "Loss manager",
+      "role": "Recognizes an asset-denominated loss through impairment.",
+      "assumptions": [
+        "Trusted to realize a genuine loss while paused. The loss is an input to impairment, not an external oracle."
+      ],
+      "interface_path": "src/ISparkPrimeVault.sol"
+    },
+    {
+      "name": "Taker",
+      "role": "Allocates savings shares held by the vault.",
+      "assumptions": [
+        "Trusted to allocate capital as documented. Allocated capital can reduce local liquidity; returns from external portfolios are outside the scene."
+      ],
+      "interface_path": "src/ISparkPrimeVault.sol"
+    },
+    {
+      "name": "Warden",
+      "role": "Assigns account status.",
+      "assumptions": [
+        "Trusted to set compliance status honestly, including when a request is waiting."
+      ],
+      "interface_path": "src/ISparkPrimeVault.sol"
+    },
+    {
+      "name": "Operator",
+      "role": "Selects capacity, administered rate, queue, processing budgets, timing and deposit cancellations.",
+      "assumptions": [
+        "Partially trusted. May exercise every documented operational permission and renounce its role."
+      ],
+      "interface_path": "src/ISparkPrimeVault.sol"
+    },
+    {
+      "name": "Pause authorities",
+      "role": "Control the emergency flag through separate pauser and unpauser roles.",
+      "assumptions": [
+        "Each is partially trusted. Model the two permissions independently, including arbitrary timing and self-renunciation."
+      ],
+      "interface_path": "src/ISparkPrimeVault.sol"
+    },
+    {
+      "name": "Fee setter",
+      "role": "Sets the rate for new redeem requests.",
+      "assumptions": [
+        "Partially trusted. May select any rate within the current configured maximum at any time."
+      ],
+      "interface_path": "src/ISparkPrimeVault.sol"
+    },
+    {
+      "name": "Savings vault",
+      "role": "The spUSDC savings position converts USDC to savings shares and funds queue payouts.",
+      "assumptions": [
+        "Use spark-vaults-v2 v1.0.1. Fee-free synchronous execution agrees with the specified rounded conversions. Savings price cannot fall and is fixed within a block under the design assumptions.",
+        "The sleeve honours its same-transaction liquidity quotes, including zero and dust redemptions to an eligible receiver. A direct redemption to a denied receiver can revert.",
+        "Deposits can fail at the savings cap or when spPRIME has the savings TAKER role. Otherwise spPRIME may act as both caller and receiver.",
+        "The sleeve does not call back, its views succeed and it uses the asset allowance only for the deposited quantity."
+      ],
+      "interface_path": "src/SparkPrimeVault.sol"
+    },
+    {
+      "name": "Underlying asset",
+      "role": "The deployed USDC token funds deposits and settles asset credits.",
+      "assumptions": [
+        "No fees, rebasing or callbacks. Eligible transfers deliver the exact integer amount, including zero.",
+        "The receiver-failure model may deny one user receiver. Transfers to spPRIME and its savings vault succeed. Global token pause is outside that model."
+      ],
+      "interface_path": "lib/oz/contracts/token/ERC20/IERC20.sol"
+    },
+    {
+      "name": "Contract signer",
+      "role": "Validates permits for an owner with code using ERC-1271.",
+      "assumptions": [
+        "Untrusted, read-only responder. A call may revert or return malformed data."
+      ],
+      "interface_path": "src/SparkPrimeVault.sol"
+    }
+  ],
+  "validation": {
+    "compiler": "0.8.34+commit.80d5c536",
+    "method_count": 105,
+    "compilation_target": "src/SparkPrimeVault.sol:SparkPrimeVault",
+    "source_keccak256": "0x0ffc09a5c40c8b34c8d5e098bf996afd57ba6e189f9af7099ff7022f262e38e8",
+    "basis": "Every source in compiler metadata matches the local target bytes by Keccak-256. All published method selectors were recomputed from canonical signatures. Every callable external method belongs to one component."
+  }
+}

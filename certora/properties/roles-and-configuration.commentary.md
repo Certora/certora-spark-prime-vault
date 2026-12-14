@@ -1,0 +1,10 @@
+# Roles and configuration
+
+- P-32 reads the real AccessControl membership before and after each permitted method. The method check starts after initialization, with a nonzero OpenZeppelin initialization version and its in-progress flag clear. It includes a further call to `initialize`. A second rule checks `renounceRole` explicitly against the caller, confirmation and role arguments. This also covers an administrator renouncing its own role.
+- The helper invariant `role_admin_is_default` reads the OpenZeppelin role administrator for every role. The vault has no role-administrator setter. Its independent proof remains a dependency of the general membership and critical-role rules. Both checks use the public `hasRole` query. The deployment's authorized implementation replacement lies outside this implementation's scope under threat-model §6.
+- P-40 reads `getRoleMemberCount` for each of the two named critical roles before and after an arbitrary call from a non-administrator. The starting count stays symbolic and may be one. The rule leaves all inherited ordinary role-management entry points available.
+- The OpenZeppelin implementation supplies the role sets, membership and ERC-7201 storage. The assertions use the same linked vault, sleeve and underlying as other application methods. See `certora/analysis/closure.json`. A passing typecheck establishes local compilation, and the prover report supplies the semantic verdict.
+
+- The first run verified the exact renunciation rule for P-32. The two general rules returned mixed method results, including the read-only domain view, and some role-gated methods failed rule sanity. The updated general checks admit reverting calls and inspect their rolled-back state. P-40 also uses the helper role-administrator invariant to exclude impossible configured administrators. The documented behavior of permissionless self-renunciation bears on P-40 separately. Do not equate unrelated method results with this known issue.
+
+The [final results](../report/verification-results.json) record the selected cloud verdict for each rule and its independent prerequisites.

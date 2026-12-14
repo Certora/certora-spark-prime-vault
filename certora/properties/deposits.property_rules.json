@@ -1,0 +1,428 @@
+{
+  "request_owner_is_immutable": {
+    "id": "P-16",
+    "description": "For every method, every queue and every entry with nonzero unfilled shares before and after the call, its owner is the same before and after.",
+    "rules": [
+      "request_owner_is_immutable"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "For every method, every queue and every entry with nonzero unfilled shares before and after the call, its owner is the same before and after.",
+        "rules": [
+          "request_owner_is_immutable"
+        ]
+      }
+    ],
+    "rule_status": {
+      "request_owner_is_immutable": "verified"
+    },
+    "required_invariants": {},
+    "final_status": "partial",
+    "round2_final_run": "https://prover.certora.com/output/7508195/cb40b228361748ec83a20217d8b14872",
+    "unit_status": "ACCEPTED",
+    "partial_reason": "upgradeToAndCall is excluded (trusted; the setup summarizes it as HAVOC_ALL DELETE), so the parametric check covers the 31 other vault methods only; bounded to 3 loop iterations",
+    "run_of_record": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+  },
+  "request_shares_never_increase": {
+    "id": "P-17",
+    "description": "For every method, every queue and every index below the queue length before the call, the entry's unfilled shares do not increase.",
+    "rules": [
+      "request_shares_never_increase"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "For every method, every queue and every index below the queue length before the call, the entry's unfilled shares do not increase.",
+        "rules": [
+          "request_shares_never_increase"
+        ]
+      }
+    ],
+    "rule_status": {
+      "request_shares_never_increase": "verified"
+    },
+    "required_invariants": {},
+    "final_status": "partial",
+    "round2_final_run": "https://prover.certora.com/output/7508195/cb40b228361748ec83a20217d8b14872",
+    "unit_status": "ACCEPTED",
+    "partial_reason": "upgradeToAndCall is excluded (trusted; the setup summarizes it as HAVOC_ALL DELETE), so the parametric check covers the 31 other vault methods only; bounded to 3 loop iterations",
+    "run_of_record": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+  },
+  "split_deposit_fill_never_mints_more": {
+    "id": "P-21",
+    "description": "From the same state and block: if one `processPendingDeposits` call fills `x` savings shares of the head request, and instead two calls fill `x1` then `x2` with `x1 + x2 = x`, the two calls mint the owner no more vault shares in total than the one call.",
+    "rules": [
+      "split_deposit_fill_never_mints_more"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "From the same state and block: if one `processPendingDeposits` call fills `x` savings shares of the head request, and instead two calls fill `x1` then `x2` with `x1 + x2 = x`, the two calls mint the owner no more vault shares in total than the one call.",
+        "rules": [
+          "split_deposit_fill_never_mints_more"
+        ]
+      }
+    ],
+    "rule_status": {
+      "split_deposit_fill_never_mints_more": "timeout (expected-to-fail: prover limitation)"
+    },
+    "required_invariants": {
+      "split_deposit_fill_never_mints_more": [
+        "invariants.spec:rate_state_is_sane"
+      ]
+    },
+    "final_status": "not_proven",
+    "narrower": "Compares the mints attributable to fills of the head entry (ghost trackedMint), not the owner's whole balance; bounded to 3 loop iterations per call.",
+    "prior_runs": [
+      "https://prover.certora.com/output/7508195/3356d8c758c9453b81d680da520486ea",
+      "https://prover.certora.com/output/7508195/c2604855d4d44d9e8787d334cf8ee6d4 (violated: rho truncation artifact)",
+      "https://prover.certora.com/output/7508195/806862eac0cd43ac99b43e68f276c3d4 (timeout)"
+    ],
+    "round2_final_run": "https://prover.certora.com/output/7508195/149cd684a7f6424eacc6f61502320879",
+    "expected_to_fail": "prover limitation: TIMEOUT after 2 principled fixes; Timeout Resolver unavailable (Runs API 401)",
+    "unit_status": "ACCEPTED",
+    "run_of_record": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+  },
+  "deposit_processing_makes_progress": {
+    "id": "P-23",
+    "description": "`processPendingDeposits(m, n)` by `OPERATOR_ROLE` does not revert, and raises `processedDepositCount` or lowers the head entry's unfilled shares, when: not paused; `m \u2265 1`; `n \u2265 1`; a pending entry exists; every non-cancelled entry among the first `n` pending entries has a `REGISTERED` owner; `nowChi() > 0`; `savings.convertToShares(convertToAssets(availableCapacity())) \u2265 1`; `drip()` does not revert; A-16 holds.",
+    "rules": [
+      "deposit_processing_makes_progress"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "does not revert",
+        "rules": [
+          "deposit_processing_makes_progress"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "raises `processedDepositCount` or lowers the head entry's unfilled shares",
+        "rules": [
+          "deposit_processing_makes_progress"
+        ]
+      }
+    ],
+    "rule_status": {
+      "deposit_processing_makes_progress": "verified"
+    },
+    "required_invariants": {
+      "deposit_processing_makes_progress": [
+        "invariants.spec:heads_within_queue_lengths",
+        "invariants.spec:pending_deposit_total_matches_queue",
+        "share-supply.spec:total_supply_equals_sum_of_balances",
+        "invariants.spec:rate_state_is_sane"
+      ]
+    },
+    "final_status": "verified (bounded: 3 loop iterations)",
+    "prior_runs": [
+      "https://prover.certora.com/output/7508195/3356d8c758c9453b81d680da520486ea"
+    ],
+    "round2_final_run": "https://prover.certora.com/output/7508195/cb40b228361748ec83a20217d8b14872",
+    "unit_status": "ACCEPTED",
+    "run_of_record": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+  },
+  "unprivileged_call_cannot_block_processing": {
+    "id": "P-27",
+    "description": "For each of the three `process*` functions: if the call with given arguments succeeds from a state with `nowChi() > 0`, it also succeeds, in the same block, after any single call made by an account that holds no role. A-16 holds.",
+    "rules": [
+      "unprivileged_call_cannot_block_deposit_processing",
+      "unprivileged_call_cannot_block_deposit_processing_without_d4",
+      "unprivileged_call_cannot_block_cancellation_processing",
+      "unprivileged_call_cannot_block_redeem_processing",
+      "role_free_caller_cannot_run_gated_entry_points"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "For each of the three `process*` functions: if the call with given arguments succeeds from a state with `nowChi() > 0`, it also succeeds, in the same block, after any single call made by an account that holds no role. A-16 holds.",
+        "rules": [
+          "unprivileged_call_cannot_block_deposit_processing",
+          "unprivileged_call_cannot_block_deposit_processing_without_d4",
+          "unprivileged_call_cannot_block_cancellation_processing",
+          "unprivileged_call_cannot_block_redeem_processing",
+          "role_free_caller_cannot_run_gated_entry_points"
+        ]
+      }
+    ],
+    "rule_status": {
+      "unprivileged_call_cannot_block_deposit_processing": "violated in run of record c0e354b9 (10 verified, 2 violated: requestDepositCancellation, requestRedeem). Expected-to-fail: documented behaviour D-4 (design.md:409), not a finding",
+      "unprivileged_call_cannot_block_deposit_processing_without_d4": "VERIFIED 12/12 in run of record c0e354b9 (narrower: D-4 excluded)",
+      "unprivileged_call_cannot_block_cancellation_processing": "expected-to-fail: prover limitation (12/12 ERROR at the job time limit in the final run; TIMEOUT/ERROR also with 4 methods per job)",
+      "unprivileged_call_cannot_block_redeem_processing": "expected-to-fail: prover limitation (final job HALTED: 11 ERROR, 1 unfinished; TIMEOUT/ERROR also with 4 methods per job)",
+      "role_free_caller_cannot_run_gated_entry_points": "verified (19 methods)"
+    },
+    "required_invariants": {
+      "unprivileged_call_cannot_block_deposit_processing": [
+        "share-supply.spec:total_supply_equals_sum_of_balances",
+        "invariants.spec:vault_balance_equals_pending_redeem_shares",
+        "invariants.spec:pending_deposit_total_matches_queue",
+        "invariants.spec:pending_cancellation_total_matches_queue",
+        "invariants.spec:pending_redeem_total_matches_queue",
+        "invariants.spec:heads_within_queue_lengths",
+        "invariants.spec:total_claimable_equals_sum_of_claimable",
+        "invariants.spec:claimable_assets_are_backed",
+        "invariants.spec:rate_state_is_sane",
+        "invariants.spec:reserved_accounts_stay_unregistered",
+        "invariants.spec:escrow_cannot_authorize_share_spender",
+        "deposit-cancellations.spec:account_status_stays_readable (proven helper rule; see account_status_note)"
+      ],
+      "unprivileged_call_cannot_block_cancellation_processing": [
+        "share-supply.spec:total_supply_equals_sum_of_balances",
+        "invariants.spec:vault_balance_equals_pending_redeem_shares",
+        "invariants.spec:pending_deposit_total_matches_queue",
+        "invariants.spec:pending_cancellation_total_matches_queue",
+        "invariants.spec:pending_redeem_total_matches_queue",
+        "invariants.spec:heads_within_queue_lengths",
+        "invariants.spec:total_claimable_equals_sum_of_claimable",
+        "invariants.spec:claimable_assets_are_backed",
+        "invariants.spec:rate_state_is_sane",
+        "invariants.spec:reserved_accounts_stay_unregistered",
+        "invariants.spec:escrow_cannot_authorize_share_spender",
+        "deposit-cancellations.spec:account_status_stays_readable (proven helper rule; see account_status_note)"
+      ],
+      "unprivileged_call_cannot_block_redeem_processing": [
+        "share-supply.spec:total_supply_equals_sum_of_balances",
+        "invariants.spec:vault_balance_equals_pending_redeem_shares",
+        "invariants.spec:pending_deposit_total_matches_queue",
+        "invariants.spec:pending_cancellation_total_matches_queue",
+        "invariants.spec:pending_redeem_total_matches_queue",
+        "invariants.spec:heads_within_queue_lengths",
+        "invariants.spec:total_claimable_equals_sum_of_claimable",
+        "invariants.spec:claimable_assets_are_backed",
+        "invariants.spec:rate_state_is_sane",
+        "invariants.spec:reserved_accounts_stay_unregistered",
+        "invariants.spec:escrow_cannot_authorize_share_spender",
+        "deposit-cancellations.spec:account_status_stays_readable (proven helper rule; see account_status_note)"
+      ],
+      "unprivileged_call_cannot_block_deposit_processing_without_d4": [
+        "share-supply.spec:total_supply_equals_sum_of_balances",
+        "invariants.spec:vault_balance_equals_pending_redeem_shares",
+        "invariants.spec:pending_deposit_total_matches_queue",
+        "invariants.spec:pending_cancellation_total_matches_queue",
+        "invariants.spec:pending_redeem_total_matches_queue",
+        "invariants.spec:heads_within_queue_lengths",
+        "invariants.spec:total_claimable_equals_sum_of_claimable",
+        "invariants.spec:claimable_assets_are_backed",
+        "invariants.spec:rate_state_is_sane",
+        "invariants.spec:reserved_accounts_stay_unregistered",
+        "invariants.spec:escrow_cannot_authorize_share_spender",
+        "deposit-cancellations.spec:account_status_stays_readable (proven helper rule; see account_status_note)"
+      ]
+    },
+    "final_status": "not proven: deposit literal rule fails only through D-4; D-4-excluded variant verified in a current-text run; cancellation/redeem rules have no verdict (prover limitation)",
+    "prior_runs": [
+      "https://prover.certora.com/output/7508195/3356d8c758c9453b81d680da520486ea",
+      "https://prover.certora.com/output/7508195/9a9daa6d3e6f43a4ae774298c096c0bc",
+      "https://prover.certora.com/output/7508195/9ca6e6806327473799baba5da3875fc8",
+      "https://prover.certora.com/output/7508195/df3b5ccdb96b4e6a937704bc8a0f50f7",
+      "https://prover.certora.com/output/7508195/806862eac0cd43ac99b43e68f276c3d4",
+      "https://prover.certora.com/output/7508195/c0e354b92ef34ef5b8b21f2e8fb8c631",
+      "https://prover.certora.com/output/7508195/67e9140a553547c1be3863920b9b6406",
+      "https://prover.certora.com/output/7508195/9f584d872905449a9478e803d646cb8c"
+    ],
+    "round2_final_run": [
+      "https://prover.certora.com/output/7508195/cb40b228361748ec83a20217d8b14872",
+      "https://prover.certora.com/output/7508195/57a48684d69042ebb7cce3776325aa94",
+      "https://prover.certora.com/output/7508195/ac7abcfd6df24cda88ef700e9bb3f4a9",
+      "https://prover.certora.com/output/7508195/6e18b63a92df495ca4a462f1ee5677f9"
+    ],
+    "unit_status": "ACCEPTED",
+    "narrower": "unprivileged_call_cannot_block_deposit_processing_without_d4 assumes P-23's D-4 condition on the start state (threat_model.md:99, :170 scope D-4 out of P-27). Literal deposit rule assumes live deposit owners are not 0 / the vault (SparkPrimeVault.sol:501 + reserved_accounts_stay_unregistered). All P-27 relational rules assume the requested account_status_is_declared and are bounded to 3 iterations.",
+    "gaps": "upgradeToAndCall is removed from the scene by the setup's HAVOC_ALL DELETE summary; its role-free revert is not proven here.",
+    "fixes_tried_cancellation_redeem": [
+      "A-13/A-16 re-asserted on the post-call savings state",
+      "balanceOf[a] <= totalSupply from the proven sum invariant",
+      "per-job size cut to 4 state-changing methods (jobs 67e9140a, 9f584d87): still TIMEOUT/ERROR",
+      "Timeout Resolver unavailable (Runs API 401)"
+    ],
+    "account_status_note": "deposit-cancellations.spec:account_status_stays_readable (VERIFIED, https://prover.certora.com/output/7508195/5f146f43a16e4dd1b63212a87e507c0f) supports the account_status_is_declared premise, which is still written in the spec as a bare forall over declared enum values. The helper proves, for every account and every non-view method except upgradeToAndCall and the two permits (which write only nonces/allowance), that a readable status stays readable; unwritten storage is NONE. Spec text not switched to the getter form: the round-3 final full run had already ended and the remaining allowance (8 jobs / 107 min) does not cover another 4-part run at 30 min each.",
+    "run_of_record": {
+      "p2": "https://prover.certora.com/output/7508195/c0e354b92ef34ef5b8b21f2e8fb8c631",
+      "p3": "https://prover.certora.com/output/7508195/3c13d20596ef46558498d07d5ed68d79",
+      "p4": "https://prover.certora.com/output/7508195/f3156678c9e54b62901d7bfcc92c4922",
+      "gated companion (p1)": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+    }
+  },
+  "operator_can_unblock_deposit_queue": {
+    "id": "P-29",
+    "description": "Start: not paused; the head deposit request has nonzero shares and an owner that is not `REGISTERED`. Step 1: an operator cancels the head in full. Step 2: an operator calls `processPendingDeposits(0, 1)`. Step 2 does not revert when `drip()` does not revert and A-16 holds, and `processedDepositCount` rises by one.",
+    "rules": [
+      "operator_can_unblock_deposit_queue"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "Step 1: an operator cancels the head in full.",
+        "rules": [
+          "operator_can_unblock_deposit_queue"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "Step 2: an operator calls `processPendingDeposits(0, 1)`.",
+        "rules": [
+          "operator_can_unblock_deposit_queue"
+        ]
+      },
+      {
+        "number": 3,
+        "text": "Step 2 does not revert when `drip()` does not revert and A-16 holds",
+        "rules": [
+          "operator_can_unblock_deposit_queue"
+        ]
+      },
+      {
+        "number": 4,
+        "text": "`processedDepositCount` rises by one.",
+        "rules": [
+          "operator_can_unblock_deposit_queue"
+        ]
+      }
+    ],
+    "rule_status": {
+      "operator_can_unblock_deposit_queue": "verified"
+    },
+    "required_invariants": {
+      "operator_can_unblock_deposit_queue": [
+        "invariants.spec:heads_within_queue_lengths",
+        "invariants.spec:pending_deposit_total_matches_queue",
+        "invariants.spec:rate_state_is_sane"
+      ]
+    },
+    "final_status": "verified",
+    "prior_runs": [
+      "https://prover.certora.com/output/7508195/3356d8c758c9453b81d680da520486ea"
+    ],
+    "round2_final_run": "https://prover.certora.com/output/7508195/cb40b228361748ec83a20217d8b14872",
+    "unit_status": "ACCEPTED",
+    "run_of_record": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+  },
+  "queue_heads_and_lengths_never_decrease": {
+    "id": "P-31",
+    "description": "No vault method decreases `processedDepositCount`, `processedDepositCancellationCount`, `processedRedeemCount`, or the length of any of the three queues.",
+    "rules": [
+      "queue_heads_and_lengths_never_decrease"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "`processedDepositCount`",
+        "rules": [
+          "queue_heads_and_lengths_never_decrease"
+        ]
+      },
+      {
+        "number": 2,
+        "text": "`processedDepositCancellationCount`",
+        "rules": [
+          "queue_heads_and_lengths_never_decrease"
+        ]
+      },
+      {
+        "number": 3,
+        "text": "`processedRedeemCount`",
+        "rules": [
+          "queue_heads_and_lengths_never_decrease"
+        ]
+      },
+      {
+        "number": 4,
+        "text": "the length of any of the three queues.",
+        "rules": [
+          "queue_heads_and_lengths_never_decrease"
+        ]
+      }
+    ],
+    "rule_status": {
+      "queue_heads_and_lengths_never_decrease": "verified"
+    },
+    "required_invariants": {},
+    "final_status": "partial",
+    "round2_final_run": "https://prover.certora.com/output/7508195/cb40b228361748ec83a20217d8b14872",
+    "unit_status": "ACCEPTED",
+    "partial_reason": "upgradeToAndCall is excluded (trusted; the setup summarizes it as HAVOC_ALL DELETE), so the parametric check covers the 31 other vault methods only; bounded to 3 loop iterations",
+    "run_of_record": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+  },
+  "deposit_filled_before_impair_bears_no_prior_loss": {
+    "id": "P-37",
+    "description": "Start: not paused; a non-cancelled deposit request of `REGISTERED` owner E is at the head; capacity is free; `L` is admissible in both runs. Run A: `processPendingDeposits`; `pause`; `impair(L)`. Run B: `pause`; `impair(L)`; `unpause`; `processPendingDeposits` with the same arguments. E's share value at the end of A is at least E's share value at the end of B, minus the T-2 and T-5 bounds.",
+    "rules": [
+      "deposit_filled_before_impair_bears_no_prior_loss"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "Start: not paused; a non-cancelled deposit request of `REGISTERED` owner E is at the head; capacity is free; `L` is admissible in both runs. Run A: `processPendingDeposits`; `pause`; `impair(L)`. Run B: `pause`; `impair(L)`; `unpause`; `processPendingDeposits` with the same arguments. E's share value at the end of A is at least E's share value at the end of B, minus the T-2 and T-5 bounds.",
+        "rules": [
+          "deposit_filled_before_impair_bears_no_prior_loss"
+        ]
+      }
+    ],
+    "rule_status": {
+      "deposit_filled_before_impair_bears_no_prior_loss": "violated (expected-to-fail: finding, KNOWN-VIOLATION L-17 / Q-8)"
+    },
+    "required_invariants": {
+      "deposit_filled_before_impair_bears_no_prior_loss": [
+        "invariants.spec:heads_within_queue_lengths",
+        "invariants.spec:pending_deposit_total_matches_queue",
+        "share-supply.spec:total_supply_equals_sum_of_balances",
+        "invariants.spec:rate_state_is_sane"
+      ]
+    },
+    "tolerance": "T-2 ceil(nowChi_fillA/RAY) + T-5 ceil(totalSupply_impairA/RAY), design.md section 7",
+    "prior_runs": [
+      "https://prover.certora.com/output/7508195/c2604855d4d44d9e8787d334cf8ee6d4"
+    ],
+    "round2_final_run": "https://prover.certora.com/output/7508195/149cd684a7f6424eacc6f61502320879",
+    "final_status": "violated",
+    "unit_status": "ACCEPTED",
+    "counterexample": "round-3 final job a75b3a67: valueA = 2219703998283343396840567898704221073974777671474, valueB = valueA + 7944307855399771906868595272221874597, tolerance = 342645458881 (T-2 0x397ed549f0 + T-5 0x16486d7dd1); round-2 final job 149cd684: valueA = 0, valueB = 6, tolerance 4",
+    "run_of_record": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3"
+  },
+  "new_requests_have_nonzero_shares": {
+    "id": "P-39",
+    "description": "Every entry appended by `requestDeposit`, `requestDepositCancellation` or `requestRedeem` has nonzero shares.",
+    "rules": [
+      "new_requests_have_nonzero_shares_initialized",
+      "new_requests_have_nonzero_shares"
+    ],
+    "clauses": [
+      {
+        "number": 1,
+        "text": "Every entry appended by `requestDeposit`, `requestDepositCancellation` or `requestRedeem` has nonzero shares.",
+        "rules": [
+          "new_requests_have_nonzero_shares_initialized",
+          "new_requests_have_nonzero_shares"
+        ]
+      }
+    ],
+    "rule_status": {
+      "new_requests_have_nonzero_shares_initialized": "deposits-requests.spec, run of record f57dd58a: requestDepositCancellation VERIFIED; requestDeposit VIOLATED and requestRedeem VIOLATED, both expected-to-fail (finding, KNOWN-VIOLATION C10 / TS-10)",
+      "new_requests_have_nonzero_shares": "superseded (deposits.spec, left unchanged to keep its runs current): its run-a75b3a67 counterexamples start only from unreachable states (a minimum equal to 0, or the vault as caller), so it is not counted"
+    },
+    "required_invariants": {},
+    "final_status": "violated (expected-to-fail: finding C10 for deposits and redeems); cancellations verified",
+    "round2_final_run": "https://prover.certora.com/output/7508195/cb40b228361748ec83a20217d8b14872",
+    "unit_status": "ACCEPTED",
+    "counterexamples": {
+      "requestDeposit": "assets = 1 = minDeposit; the savings vault's drip price is RAY + 1, so deposit mints 1*RAY/(RAY+1) = 0 savings shares; the new entry records 0 shares. Caller: a REGISTERED account (no role needed); the savings vault behaves as v1.0.1 does (rounding down)",
+      "requestRedeem": "shares = 1 = minRedeem, redeemFeeRate = 19265 (> 0): fee = ceil(1*19265/1e18) = 1, so the queued shares are 0. Caller: a REGISTERED account"
+    },
+    "premises": "minDeposit, minDepositCancellation, minRedeem != 0 (setters SparkPrimeVault.sol:953/:959/:965, called by initialize :201-203); caller is not the vault (no self-call) nor the savings vault / asset (A-14)",
+    "run_of_record": "https://prover.certora.com/output/7508195/f57dd58aba884a73bc6dc9c33f05712c",
+    "expected_to_fail": "finding C10 / TS-10 (design.md Q-10): zero-share deposit and fee-only redeem entries",
+    "prior_runs": []
+  },
+  "_runs_of_record": {
+    "p1 (deposits.spec: P-16, P-17, P-31, P-39 old rule, P-27 gated companion, P-23, P-29, P-21, P-37)": "https://prover.certora.com/output/7508195/a75b3a67766b48ff9812386523e45fd3",
+    "p2 (deposits.spec: P-27 deposit literal + D-4 variant)": "https://prover.certora.com/output/7508195/c0e354b92ef34ef5b8b21f2e8fb8c631 (same spec text and rule list as conf p2; literal 10 verified / 2 violated, D-4 variant 12 verified)",
+    "p3 (deposits.spec: P-27 cancellations)": "https://prover.certora.com/output/7508195/3c13d20596ef46558498d07d5ed68d79",
+    "p4 (deposits.spec: P-27 redeems)": "https://prover.certora.com/output/7508195/f3156678c9e54b62901d7bfcc92c4922",
+    "p5 (deposits-requests.spec: P-39)": "https://prover.certora.com/output/7508195/f57dd58aba884a73bc6dc9c33f05712c",
+    "unit_status": "ACCEPTED"
+  }
+}

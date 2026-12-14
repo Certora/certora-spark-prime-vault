@@ -1,0 +1,20 @@
+{
+  "component": {
+    "name": "Roles and configuration",
+    "description": "Controls role membership, minimum request sizes, fee ceilings, capacity and emergency pause."
+  },
+  "properties": [
+    {
+      "id": "role_membership_changes_only_by_admin_or_self",
+      "sort": "safety_property",
+      "description": "After initialization, an account's membership in any role changes only when the caller holds `DEFAULT_ADMIN_ROLE`, or when the account itself renounces its own role.",
+      "source": "user"
+    },
+    {
+      "id": "partially_trusted_roles_never_left_empty",
+      "sort": "safety_property",
+      "description": "For `OPERATOR_ROLE` and `UNPAUSER_ROLE`: no call by an account without `DEFAULT_ADMIN_ROLE` lowers the role's member count from at least one to zero.",
+      "source": "user"
+    }
+  ]
+}
